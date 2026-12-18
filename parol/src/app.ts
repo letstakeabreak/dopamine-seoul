@@ -134,9 +134,27 @@ namespace Farol {
       <div class="basis"><span>${signal(state())}${p&&!p.error?area.area+' '+level(p):marks[state()]}</span><span>${source}</span></div>
     </section>`
   }
+  type Live={'요청장소':string,'혼잡도':string,'상권단계':string,'결제건수':string,'인구기준시각':string}
+  let live:Live[]=[]
+  const seoulHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date()))
+  function liveStrip(){
+    const day=seoulHour<17
+    const rows=live.map(r=>`<li><b>${r['요청장소'].replace(/\(.*\)/,'')}</b> 혼잡도 ${r['혼잡도']}, 상권 ${r['상권단계']||'집계 없음'}${r['결제건수']?', 결제 '+r['결제건수']+'건':''} <small>${r['인구기준시각'].slice(-5)} 기준</small></li>`).join('')
+    const note=day?'지금은 낮이라 판정은 12월 3일 저녁 기록을 재생해 보여 줘요. 환급 판정은 오후 5시부터예요.':'아래 판정은 12월 3일 저녁 기록 재생이에요.'
+    return `<section class="live" aria-label="실시간 도시데이터"><p>${live.length?'<b>지금 실시간</b>':'<b>기록 재생</b>'} ${note}</p>${rows?'<ul>'+rows+'</ul>':''}<p class="src">출처: 서울 열린데이터광장 실시간 도시데이터(OA-21285). 재생 기록은 2026년 11월 26일부터 12월 3일까지 수집했어요.</p></section>`
+  }
+  async function loadLive(){
+    try{
+      const r=await fetch('/api/city',{credentials:'omit'})
+      if(r.status!==200)return
+      const j=await r.json() as {rows:Live[]}
+      live=j.rows.filter(x=>x['혼잡도'])
+      if(live.length&&role==='street'&&!dialog.open)render()
+    }catch{}
+  }
   function street(){
     const k=state()
-    return hero()+scrubber()+`<section class="below">
+    return liveStrip()+hero()+scrubber()+`<section class="below">
       <h2>${eligible(k)?'어느 길로 가면 될까요?':'환급과 관계없이 골목을 둘러보세요'}</h2>
       <div class="walkline">${icon('route',28)}<div><h3>${area.route}</h3><p>${area.way} 가게에서 달빛상품권 가맹 표시를 확인하세요.</p></div>
       ${btn('walk','결제 예시 보기'+icon('right',18),'bare')}</div>
@@ -594,4 +612,5 @@ namespace Farol {
   }
   window.addEventListener('hashchange',()=>{if(location.hash!=='#main')openCase()})
   openCase()
+  void loadLive()
 }
