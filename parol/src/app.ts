@@ -18,8 +18,8 @@ namespace Farol {
   const sadang=sites[1], firstDay='2026-12-03', firstSlot=1170
   let points=base, area=ddp, date=firstDay, slot=firstSlot, role='street', rule=rules[area.id], peer=sadang
   function setArea(site:Site){
+    if(site===peer)peer=area
     area=site;rule=rules[area.id]
-    if(peer===area)peer=sites.find(s=>s!==area)!
   }
   const example=18000
   let rate=5, amount=example, minutes=0, member=true, allExtra=false
@@ -94,12 +94,12 @@ namespace Farol {
         const recent=current().filter(r=>r.area===area.area&&r.slot<=slot).slice(-rule.steps)
         const why=recent.every(r=>r.level===d.point?.level)&&d.streak>=rule.steps
           ? `${freqWord()} 번 연속 ‘${calm}’ 단계였어요.`
-          : `환급이 열린 뒤 아직 중단 조건에 이르지 않았어요.`
+          : `아직 환급을 멈출 조건이 아니에요.`
         return why
       }
       case 'warn': return `‘${once}’ 단계가 한 번 나왔어요. 10분 뒤에도 바쁘면 환급이 끝나요.`
       case 'hold': return `‘${standard()}’ 단계가 ${rule.steps}번 연속이어야 환급이 열려요.`
-      case 'closed':return `상권이 ‘${once}’ 단계예요. 손님이 뜸한 시간에만 달빛상품권을 돌려드려요.`
+      case 'closed':return `상권이 ‘${once}’ 단계예요. 손님이 뜸할 때만 달빛상품권을 돌려드려요.`
       case 'budget':return '다음 날 예산부터 다시 계산해요. 운영실에서 예시 내역을 볼 수 있어요.'
       case 'repeat':return '같은 집계가 다시 들어와 계산을 보류했어요. 다른 시각을 골라 보세요.'
       case 'stale':return '집계 시각이 맞지 않아 계산을 보류했어요. 다른 시각을 골라 보세요.'
@@ -138,7 +138,7 @@ namespace Farol {
         ${districts()}
         <h1 class="verdict"><span>${area.name}${q.reason==='ok'?'에서':''}</span>${value}</h1>
         <p>${desc}</p>
-        ${q.reason==='ok'?`<p>달빛상품권 ${won(example)}에 ${rate}%를 적용했어요. 가맹점 결제를 가정한 예시예요.</p>`:''}
+        ${q.reason==='ok'?`<p>달빛상품권 ${won(example)} 결제 예시예요. 가맹점과 환급률 ${rate}%를 가정했어요.</p>`:''}
         <div class="actions">${action}${adjust}</div>
       </div>
       <div class="art">${streetArt}
@@ -248,12 +248,12 @@ namespace Farol {
     const record=(n:number)=>{
       const p=judge(base,firstDay,sadang.area,n).point
       if(!p||p.error)return ''
-      return btn('sample-'+n,`<span>${clock(n)} 수집</span><strong>${p.count}건</strong><span>${clock(p.at)} 집계</span>`,
+      return btn('sample-'+n,`<span>${clock(n)} 수집</span><strong>${p.count}건</strong><span>${clock(p.at)} 집계</span><span>상권 ‘${p.level}’</span>`,
         'sample',`aria-pressed="${area===sadang&&date===firstDay&&slot===n}"`)
     }
     return `<section class="below evidence">
       <div><h2>사당역은 결제가 줄어도 왜 환급이 없을까요?</h2>
-        <p>12월 3일 두 시각 모두 바쁜 단계 이상이었어요. 시각을 눌러 근거를 살펴보세요.</p>
+        <p>12월 3일 두 시각 모두 환급이 닫혔어요. 시각을 눌러 판정 근거를 살펴보세요.</p>
         ${btn('home','DDP 19:30 기록으로 돌아가기','bare')}</div>
       <div class="samples">${record(1260)}${record(1350)}</div>
     </section>`
@@ -285,12 +285,12 @@ namespace Farol {
   }
   function places(){
     return panelHead('골목 바꾸기')+`<p>${dateKo(date)} ${clock(slot)}에 수집한 기록이에요.</p>
-      ${mapView()}<p class="hint">네 골목의 위치를 간단히 그렸어요. DDP는 아래 목록에서 가상 가맹점으로 체험하세요.</p>
+      ${mapView()}<p class="hint">네 골목의 위치를 간단히 그렸어요. DDP는 목록에서 고르세요. 가맹점은 가정했어요.</p>
       <div class="list">${sites.map(s=>btn('choose-'+s.id,`<span>${s.name}<small>${s.area} 기준</small></span>${tag(state(s),offer(s))}`,'listrow',s===area?'aria-current="true"':'')).join('')}</div>`
   }
   function dates(){
     const days=[...new Set(points.map(p=>p.date))].reverse()
-    return panelHead('저녁 기록 고르기')+`<p>선택한 곳의 기록이 없는 날에는 관측한 다른 곳을 보여 드려요.</p>
+    return panelHead('저녁 기록 고르기')+`<p>선택한 곳에 기록이 없으면 다른 곳을 보여 드려요.</p>
     <div class="list">${days.map(d=>btn('date-'+d,`<span>${d.slice(0,4)}년 ${dateKo(d)}<small>${customDates.has(d)?'이 기기에서 불러온 파일':d===firstDay?'네 골목과 DDP':'건대와 DDP'}</small></span>${date===d?icon('tick'):icon('right',18)}`,'listrow')).join('')}</div>`
   }
   function why(){
@@ -303,7 +303,7 @@ namespace Farol {
       <h3>한 번 바뀌어도 조금 더 지켜봐요</h3>
       <p>${standard()} 단계가 ${rule.steps}회 연속이면 환급을 열어요. 바쁜 단계 이상이 한 번이면 주의하고 두 번이면 쉬어요.</p>
       <p>서울시가 매긴 상권 단계를 써요. 같은 건수여도 동네와 시간에 따라 다를 수 있어요.</p>
-      <p>같은 집계가 반복되거나 30분 넘게 늦으면 환급을 보류해요. 시연에서 정한 기준이에요.</p>
+      <p>중복 집계는 환급을 보류해요. 30분 넘게 늦은 집계도 마찬가지예요. 시연에서 정한 기준이에요.</p>
       ${btn('close','확인했어요','primary full')}`
   }
   const refusal:Partial<Record<Reason,string>>={
@@ -348,13 +348,13 @@ namespace Farol {
       ${btn('close','골목으로 돌아가기','bare full')}`
   }
   function info(){
-    return panelHead('파롤 시연 안내')+`<p>파롤은 손님이 뜸한 시간에 달빛상품권 혜택을 집중하는 제안이에요. 실제 서울페이+와 연결되지 않아요.</p>
+    return panelHead('파롤 시연 안내')+`<p>달빛상품권 환급을 체험해 보세요. 실제 서울페이+와 연결되지 않아요.</p>
       <h3>손님이 뜸한 시간에 돌려드려요</h3>
-      <p>일괄 할인율을 10%로 가정하고 일부를 결제할 때 돌려주는 방식과 비교해요. 환급률과 하루 예산도 가정이에요.</p>
+      <p>일괄 할인을 10%로 가정해요. 파롤은 그중 일부를 결제할 때 돌려줘요. 환급률과 하루 예산도 가정이에요.</p>
       <h3>저녁 기록을 돌려 보세요</h3>
-      <p>12월 3일 19:30 DDP에서 10분 뒤로 가 보세요. 같은 집계가 다시 들어와 환급을 보류해요. DDP에는 가맹점이 있다고 가정했어요.</p>
+      <p>12월 3일 19:30 DDP를 고르세요. 10분 뒤로 가 보세요. 같은 집계가 다시 들어와 환급을 보류해요. DDP에는 가맹점이 있다고 가정했어요.</p>
       <p>2026년 11월 26일, 27일, 29일, 30일과 12월 3일 서울시 실시간 도시데이터를 수집했어요. 상권 집계는 신한카드 내국인 결제 표본이에요. 시각은 한국 기준이에요.</p>
-      <p class="hint">거리 그림과 가게는 예시예요. 화면을 새로 열면 모의 거래와 설정이 초기화돼요.</p>
+      <p class="hint">거리 그림과 가게는 예시예요. 새로고침하면 거래와 설정이 사라져요.</p>
       ${btn('home','DDP에서 다시 보기','primary full')}`
   }
 
@@ -370,14 +370,14 @@ namespace Farol {
   function trial(){
     const shop=merchant(ledger,date,area.area)
     const field=(id:string,label:string)=>`<label>${label}<input id="demo-${id}" type="text" inputmode="${id==='sales'?'text':'numeric'}" maxlength="10" placeholder="가정값" value="${Number.isFinite(pilot[id])?pilot[id]:''}" autocomplete="off"></label>`
-    return panelHead('점포에 도움이 됐을까요?')+`<p>같은 요일과 시간대의 숫자를 가정해 넣어 보세요. 모의 거래 내역과 따로 계산해요.</p>
+    return panelHead('점포에 도움이 됐을까요?')+`<p>같은 요일과 시간대를 가정해 보세요. 모의 거래 내역과 따로 계산해요.</p>
       <h3>같은 시간대 결제 건수</h3>
       <div class="fields">${field('a','참여 골목 이전')+field('b','참여 골목 이후')+field('c','비교 골목 이전')+field('d','비교 골목 이후')}</div>
-      <h3>비용 대비 추가 결제</h3><div class="fields">${field('sales','보정 추가 결제액(원)')+field('cost','환급 비용(원)')}</div>
+      <h3>비용 대비 추가 결제</h3><div class="fields">${field('sales','추가 결제액(원)')+field('cost','환급 비용(원)')}</div>
       ${shop.count?btn('use-sales',area.short+'의 추가 결제 가정과 환급 비용 넣기','bare full'):''}
       <h3>도착 후 환급 여부</h3><div class="fields">${field('visits','안내 인원')+field('paid','환급 인원')}</div>
       <div class="quote" aria-live="polite" id="effects">${pilotText()}</div>
-      <p class="hint">참여 골목 증가율에서 비교 골목 증가율을 빼요. 추가 결제액은 비교 골목의 매출 변화를 이미 뺀 가정값이에요. 점포 이익은 별도로 조사해야 해요.</p>
+      <p class="hint">참여 골목 증가율에서 비교 골목 증가율을 빼요. 추가 결제액도 가정이에요. 비교 골목의 매출 변화를 빼고 넣어 주세요. 점포 이익은 별도로 조사해야 해요.</p>
       ${btn('close','운영실로 돌아가기','primary full')}`
   }
   const rounds=[1300,1150,1090]
@@ -476,19 +476,19 @@ namespace Farol {
       <h2>결제사와 매장에서는 무엇을 시험할까요?</h2>
       <p>기업과 함께할 실증(PoC)을 제안해요. 제휴와 실제 정산은 아직 시작하지 않았어요.</p>
       <dl>
-        <div><dt>대기업 결제사</dt><dd>가맹점과 승인 시각으로 환급 여부를 조회해요. 같은 거래의 중복 지급을 막고 취소하면 예산을 돌려놓아요.</dd></div>
-        <div><dt>중견 결제 단말기 업체</dt><dd>매장 단말기에 예상 환급액을 띄워요. 점주가 승인과 취소 내역을 맞춰 보고 오류를 신고해요.</dd></div>
-        <div><dt>지자체</dt><dd>개인 정보 없이 구역별로 집계해요. 같은 요일과 시간대에 두 골목의 결제 변화를 비교해요.</dd></div>
+        <div><dt>대기업 결제사</dt><dd>가맹점과 승인 시각으로 환급 여부를 조회해요. 한 거래에는 한 번만 지급해요. 취소하면 예산을 돌려놔요.</dd></div>
+        <div><dt>중견 결제 단말기 업체</dt><dd>매장 단말기에 예상 환급액을 띄워요. 점주가 승인과 취소 내역을 맞춰 봐요. 금액이 다르면 오류를 신고해요.</dd></div>
+        <div><dt>지자체</dt><dd>개인 정보 없이 구역별로 집계해요. 요일과 시간대를 맞춰요. 두 골목의 결제 변화를 비교해요.</dd></div>
       </dl>
-      <p>예산 안에서 추가 결제와 점주 이익이 함께 늘면 지자체에 유료 도입을 제안해요. 연동비와 운영료를 받는 방식이에요.</p>
-      <p>중복 지급이나 예산 초과가 생기면 지급을 멈추고 승인 내역부터 대조해요.</p>
+      <p>예산을 지켰는지 먼저 확인해요. 추가 결제와 점주 이익이 함께 늘면 지자체에 유료 도입을 제안해요. 연동비와 운영료를 받는 방식이에요.</p>
+      <p>중복 지급이나 예산 초과가 생기면 환급을 멈춰요. 승인 내역부터 대조해요.</p>
     </section>`
   }
   let board='accounts'
   function ops(){
     const panes={accounts:'정산 내역',settings:'예산과 기준',pilot:'기업 실증'}
     const trialLink=`<section class="opfoot">
-      <div><h2>시범 운영을 어떻게 평가할까요?</h2><p>두 골목의 결제 증가율 차이와 환급 비용 대비 추가 결제액을 가정해 보세요.</p></div>
+      <div><h2>시범 운영을 어떻게 평가할까요?</h2><p>두 골목의 결제 증가율을 비교해요. 환급 비용당 추가 결제액도 계산해 보세요.</p></div>
       ${btn('trial','시범 효과 계산하기'+icon('right',18),'primary')}
     </section>`
     return `<section class="ops">
@@ -540,7 +540,7 @@ namespace Farol {
       </section>
       </div>
       <section class="opfoot">
-        <div><h2>다른 날 기록으로 확인하기</h2><p>같은 수집기의 새 CSV 파일을 이 화면에서만 읽어요. 파일은 기기에 남고 외부로 보내지 않아요.</p></div>
+        <div><h2>다른 날 기록으로 확인하기</h2><p>같은 수집기로 만든 CSV를 고르세요. 이 화면에서만 읽고 외부로 보내지 않아요.</p></div>
         <input type="file" id="file" accept=".csv,text/csv" hidden>
         ${btn('import',icon('file')+'기록 불러오기','secondary')}
       </section>
