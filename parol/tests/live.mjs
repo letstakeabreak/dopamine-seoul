@@ -48,7 +48,7 @@ export async function liveStates(context,width=390,html=new URL('../parol.html',
     await page.keyboard.press('Enter')
     await check('불러오지 못했어요')
     await page.clock.fastForward(1850)
-    assert.equal(await page.locator('.stepper strong').innerText(),'18:30')
+    assert.equal(await page.locator('.stepper strong').innerText(),'19:30')
     assert.equal(await retry.evaluate(b=>b===document.activeElement),true)
     reply=r=>r.fulfill({json:{rows:[sadang,ddp]}})
     await page.keyboard.press('Enter')

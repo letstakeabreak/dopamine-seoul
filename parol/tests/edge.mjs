@@ -4,7 +4,7 @@ import {liveStates} from './live.mjs'
 export async function edge(page,url,csv){
   const results=[]
   const act=key=>page.locator('[data-act="'+key+'"]:visible').first().click({timeout:2000})
-  const go=async()=>{await page.goto(url,{waitUntil:'load'})}
+  const go=async()=>{await page.goto(url+'#konkuk',{waitUntil:'load'});await page.reload()}
   const check=async(selector,text,note)=>{
     const s=await page.locator(selector).first().innerText({timeout:1200})
     if(!s.includes(text))throw Error(note+'의 '+text+' 누락. '+s.slice(0,90))
@@ -12,7 +12,7 @@ export async function edge(page,url,csv){
   }
   await go()
   await act('walk')
-  await check('#estimate','기존 구매 할인','기존 조건')
+  await check('#estimate','일괄 할인 10% 가정','비교 조건')
   await check('#estimate','1,800원','기본 혜택 상한')
   await act('wait-20')
   await check('#estimate','900원 적어요','20분 뒤 손실액')
