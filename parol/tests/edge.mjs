@@ -1,4 +1,6 @@
 // 입력 사례는 로컬 본문과 수집기 열 이름만 씁니다. 외부 연결이 없습니다.
+import {liveStates} from './live.mjs'
+
 export async function edge(page,url,csv){
   const results=[]
   const act=key=>page.locator('[data-act="'+key+'"]:visible').first().click({timeout:2000})
@@ -59,6 +61,13 @@ export async function edge(page,url,csv){
   await check('#filemsg','이미 있는 날짜','기존 날짜 보호')
   await put(csv.replaceAll('2026-12-03','2026-12-05').replaceAll('20261203','20261205'))
   await check('#filemsg','12월 5일 자료','날짜만 바꾼 합성 입력')
+  await put(csv.replaceAll('2026-12-03','2026-12-06').replaceAll('20261203','20261206'))
+  await act('street')
+  await act('dates')
+  await check('[data-act=date-2026-12-05]','불러온 파일','첫 파일의 출처 유지')
+  await act('date-2026-12-05')
+  await check('.replay-note','12월 5일 불러온 기록','선택한 기록 안내')
+  await check('.record-source','직접 불러온','기본 수집 기간과 분리')
   await go()
   await act('dates')
   await act('date-2026-11-30')
@@ -196,5 +205,7 @@ export async function edge(page,url,csv){
   await act('walk')
   await page.locator('#amount').fill('18019')
   await check('#estimate','1원 미만','원 미만 절사 설명')
+  await liveStates(page.context(),page.viewportSize().width,new URL(url))
+  results.push('실시간 요청 상태, 재시도, 초점과 기록 재생')
   return results
 }
