@@ -32,8 +32,9 @@ namespace Farol {
   const won=(n:number)=>n.toLocaleString('ko-KR')+'원'
   const pad=(n:number)=>String(n).padStart(2,'0')
   const clock=(n:number)=>pad(Math.floor(n/60))+':'+pad(n%60)
-  const dateKo=(d:string)=>Number(d.slice(5,7))+'월 '+Number(d.slice(8,10))+'일'
-  const shortDay=()=>dateKo(date)+(customDates.has(date)?' 불러온 기록':' 기록 재생')
+  const LIVE='live'
+  const dateKo=(d:string)=>d===LIVE?'지금':Number(d.slice(5,7))+'월 '+Number(d.slice(8,10))+'일'
+  const shortDay=()=>date===LIVE?'지금 (실시간)':dateKo(date)+(customDates.has(date)?' 불러온 기록':' 기록 재생')
   const ratio=(a:number,b:number)=>b?(a/b*100).toFixed(1)+'%':'산출 불가'
   const nameOf=(r:Receipt)=>sites.find(s=>s.area===r.area)!.name
   const current=()=>points.filter(p=>p.date===date)
@@ -113,8 +114,9 @@ namespace Farol {
     const shortFunds=q.reason==='budget' && k!=='budget'
     const label=shortFunds?'예산이 부족해요':past?'이미 계산한 거래예요':lead[k]
     const value=k==='open'&&q.reason==='ok'?`<strong>${won(q.value)}</strong>을 돌려받아요`:label
-    const later=available?null:nextWindow(points,date,area.area,slot,rule)
-    const desc=past?`모의 결제 ${won(past.amount)}에 ${won(past.value)}을 반영했어요.`:shortFunds?`남은 예산은 ${won(q.left)}이에요. 금액을 낮춰 다시 계산해 보세요.`:reasonText(k,d)
+    const later=available||date===LIVE?null:nextWindow(points,date,area.area,slot,rule)
+    const waiting=date===LIVE&&(feeds.get(area.area)?.length||0)<2
+    const desc=waiting?'판정 대기, 다음 수집 10분 뒤':past?`모의 결제 ${won(past.amount)}에 ${won(past.value)}을 반영했어요.`:shortFunds?`남은 예산은 ${won(q.left)}이에요. 금액을 낮춰 다시 계산해 보세요.`:reasonText(k,d)
     let action=btn('places','다른 골목 보기','primary')
     if(q.reason==='ok')action=btn('quick',icon('ticket')+'모의 영수증 만들기','primary')
     else if(shortFunds)action=btn('walk','금액 바꾸기','primary')
@@ -130,9 +132,9 @@ namespace Farol {
       <div class="pitch">
         <div class="moment">${dayControl()}
           <div class="stepper">
-            ${btn('earlier',icon('left'),'icon','aria-label="10분 전" '+(slot<=1080?'disabled':''))}
-            <div><strong>${clock(slot)}</strong><small> 수집</small></div>
-            ${btn('later',icon('right'),'icon','aria-label="10분 후" '+(slot>=1370?'disabled':''))}
+            ${btn('earlier',icon('left'),'icon','aria-label="10분 전" '+(slot<=1080||date===LIVE?'disabled':''))}
+            <div>${date===LIVE?`<strong>${liveAt||minuteTime.format(new Date())}</strong><small class="live-badge">실시간, 상권 기준 ${feeds.get(area.area)?.at(-1)?.at||'없음'}</small>`:`<strong>${clock(slot)}</strong><small> 수집</small>`}</div>
+            ${btn('later',icon('right'),'icon','aria-label="10분 후" '+(slot>=1370||date===LIVE?'disabled':''))}
           </div>
         </div>
         ${districts()}
@@ -142,7 +144,7 @@ namespace Farol {
         <div class="actions">${action}${adjust}</div>
       </div>
       <div class="art">${streetArt}
-        ${btn('why',signal(k)+(d.point&&!d.point.error?`${clock(d.point.at)} 집계 ${d.point.count}건`:marks[k])+' 판정 근거'+icon('right',16),'bare proof','aria-haspopup="dialog"')}
+        ${btn('why',signal(k)+(d.point&&!d.point.error?`${date===LIVE?feeds.get(area.area)?.at(-1)?.at:clock(d.point.at)} 집계 ${d.point.count}건`:marks[k])+' 판정 근거'+icon('right',16),'bare proof','aria-haspopup="dialog"')}
       </div>
     </section>`
   }
@@ -247,6 +249,54 @@ namespace Farol {
       updateLive(controller.signal.aborted?'timeout':'error')
     }finally{window.clearTimeout(timer)}
   }
+  type Feed={level:Level,count:number,at:string}
+  const feeds=new Map<string,Feed[]>()
+  let liveFail=false, liveTimer:number|undefined
+  const liveLevel=(v:string):Level|null=>v==='한산한'||v==='한산'?'한산한':v==='보통'?'보통':v==='분주한'?'분주한':['약간 붐빔','붐빔','바쁜'].includes(v)?'바쁜':null
+  // 최근 두 번의 수신값을 기존 규칙(rules.ts)이 읽는 연속 기록으로 옮깁니다. 상권 기준 시각이 같으면 중복으로 판정됩니다.
+  function livePoints():Point[]{
+    return cityAreas.flatMap(a=>{
+      const list=feeds.get(a)||[]
+      return list.map((f,i)=>{
+        const n=1210-(list.length-1-i)*10, at=i===1&&list[0].at===f.at?1200:n
+        return {date:LIVE,area:a,slot:n,at,count:f.count,level:f.level,error:false,people:'',peopleAt:-1}
+      })
+    })
+  }
+  async function pullLive(){
+    const controller=new AbortController(), timer=window.setTimeout(()=>controller.abort(),5000)
+    try{
+      const r=await fetch('/api/city',{credentials:'omit',signal:controller.signal})
+      if(r.status!==200)return false
+      const body=await r.json()
+      if(!Array.isArray(body?.rows))return false
+      let ok=false
+      for(const a of cityAreas){
+        const row=body.rows.find((x:Record<string,string>)=>x?.요청장소===a&&!x.오류)
+        const lv=row&&liveLevel(row.상권단계), t=row&&String(row.상권기준시각||'').match(/^\d{8} ?([01]\d|2[0-3]):?([0-5]\d)$/)
+        if(!lv||!t||!/^\d{1,8}$/.test(String(row.결제건수)))continue
+        ok=true
+        feeds.set(a,[...(feeds.get(a)||[]),{level:lv,count:Number(row.결제건수),at:t[1]+':'+t[2]}].slice(-2))
+      }
+      if(ok)liveAt=minuteTime.format(new Date())
+      return ok
+    }catch{return false}finally{window.clearTimeout(timer)}
+  }
+  async function startLive(){
+    if(dialog.open)hide(false)
+    stop();window.clearTimeout(liveTimer)
+    const ok=await pullLive()
+    if(!ok){
+      if(date===LIVE){date=firstDay;slot=firstSlot;setArea(ddp)}
+      liveFail=true;render('dates');say('실시간 수신 실패, 기록 재생으로 보기');return
+    }
+    liveFail=false
+    points=[...points.filter(p=>p.date!==LIVE),...livePoints()]
+    date=LIVE;slot=1210
+    if(!cityAreas.includes(area.area))setArea(ddp)
+    render('dates');say(shortDay()+' '+area.name)
+    liveTimer=window.setTimeout(()=>{if(date===LIVE)void startLive()},600000)
+  }
   function contrast(){
     const record=(n:number)=>{
       const p=judge(base,firstDay,sadang.area,n).point
@@ -262,7 +312,8 @@ namespace Farol {
     </section>`
   }
   function street(){
-    return hero()+scrubber()+`<p class="record-source">${customDates.has(date)?'직접 불러온 상권 기록이에요.':'서울 열린데이터광장 실시간 도시데이터를 2026년 11월 26일부터 12월 3일 사이에 5일간 수집했어요.'}</p>
+    const fail=liveFail?'<p class="live-fail" role="status">실시간 수신 실패, 기록 재생으로 보기</p>':''
+    return fail+hero()+(date===LIVE?'':scrubber())+`<p class="record-source">${date===LIVE?'서울 열린데이터광장 실시간 도시데이터를 이 화면에서 받았어요.':customDates.has(date)?'직접 불러온 상권 기록이에요.':'서울 열린데이터광장 실시간 도시데이터를 2026년 11월 26일부터 12월 3일 사이에 5일간 수집했어요.'}</p>
     ${liveStrip()}
     <section class="walkline">${icon('route',28)}<div><h2>${area.route}</h2>
       <p>${area.way} ${area===ddp?'거리 그림은 예시예요.':'가게에서 달빛상품권 가맹 표시를 확인하세요.'}</p></div>
@@ -292,16 +343,16 @@ namespace Farol {
       <div class="list">${sites.map(s=>btn('choose-'+s.id,`<span>${s.name}<small>${s.area} 기준</small></span>${tag(state(s),offer(s))}`,'listrow',s===area?'aria-current="true"':'')).join('')}</div>`
   }
   function dates(){
-    const days=[...new Set(points.map(p=>p.date))].reverse()
+    const days=[...new Set(points.map(p=>p.date))].filter(d=>d!==LIVE).reverse()
     return panelHead('저녁 기록 고르기')+`<p>선택한 곳에 기록이 없으면 다른 곳을 보여 드려요.</p>
-    <div class="list">${days.map(d=>btn('date-'+d,`<span>${d.slice(0,4)}년 ${dateKo(d)}<small>${customDates.has(d)?'이 기기에서 불러온 파일':d===firstDay?'네 골목과 DDP':'건대와 DDP'}</small></span>${date===d?icon('tick'):icon('right',18)}`,'listrow')).join('')}</div>`
+    <div class="list">${btn('live-now',`<span>지금 (실시간)<small>사당역과 DDP</small></span>${date===LIVE?icon('tick'):icon('right',18)}`,'listrow')}${days.map(d=>btn('date-'+d,`<span>${d.slice(0,4)}년 ${dateKo(d)}<small>${customDates.has(d)?'이 기기에서 불러온 파일':d===firstDay?'네 골목과 DDP':'건대와 DDP'}</small></span>${date===d?icon('tick'):icon('right',18)}`,'listrow')).join('')}</div>`
   }
   function why(){
     const recent=Array.from({length:rule.steps},(_,i)=>slot-(rule.steps-1-i)*10).filter(t=>t>=1080)
     const v=(q:Point|undefined)=>q&&!q.error?`${clock(q.at)}　${level(q)}　${q.count}건`:'집계 없음'
     return panelHead('어떻게 정했나요?')+`<div class="splithead"><h3>${area.name}</h3>${tag(state(),offer())}</div>
       <p>${area.area} 구역의 신한카드 내국인 결제 표본이에요. 가게마다 손님이 몇 명인지는 알 수 없어요.</p>
-      ${entries(recent.map(t=>[clock(t)+' 수집',v(get(area,t).point)]))}
+      ${date===LIVE?entries((feeds.get(area.area)||[]).map((f,i)=>[(i+1)+'번째 수신',`${f.at}　${f.level}　${f.count}건`])):entries(recent.map(t=>[clock(t)+' 수집',v(get(area,t).point)]))}
       <p class="hint">오른쪽은 상권 기준 시각, 단계와 결제 건수예요.</p>
       <h3>한 번 바뀌어도 조금 더 지켜봐요</h3>
       <p>${standard()} 단계가 ${rule.steps}회 연속이면 환급을 열어요. 바쁜 단계 이상이 한 번이면 주의하고 두 번이면 쉬어요.</p>
@@ -626,6 +677,8 @@ namespace Farol {
     render('play')
   }
   function chooseDate(d:string){
+    if(date===LIVE){slot=firstSlot;setArea(ddp)}
+    window.clearTimeout(liveTimer);liveFail=false
     date=d
     const avail=sites.filter(s=>current().some(p=>p.area===s.area))
     if(!avail.includes(area))setArea(avail[0]||sites[0])
@@ -780,6 +833,7 @@ namespace Farol {
       switchRole('street')
       say(area.name+' '+offer());return
     }
+    if(id==='live-now'){void startLive();return}
     if(id.startsWith('date-')){chooseDate(id.slice(5));return}
     if(id.startsWith('wait-')){minutes=Number(code);refreshWalk(id);return}
     if(id.startsWith('member-')){member=code==='yes';refreshWalk(id);return}
