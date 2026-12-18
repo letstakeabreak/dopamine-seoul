@@ -1,0 +1,13 @@
+{
+  "name": "dopamine-seoul",
+  "private": true,
+  "type": "module",
+  "description": "2026 서울 야간경제 활성화 해커톤 본선 (파롤)",
+  "scripts": {
+    "build": "node -e \"import('./parol/build.mjs').then(m=>m.build()).then(n=>console.log('built',n,'bytes'))\"",
+    "test": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

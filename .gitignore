@@ -1,0 +1,10 @@
+node_modules
+.env
+.env.*
+!.env.example
+*.local
+!parol/DESIGN.local.md
+.DS_Store
+.ralph-*.lock
+out/
+.vercel
