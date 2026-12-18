@@ -19,6 +19,6 @@ export async function build(root=path.dirname(fileURLToPath(import.meta.url))) {
   const tokens={SVG:await source('src/night.svg'),CSS:await source('src/style.css'),CODE:javascript,DATA:JSON.stringify(data).replace(/</g,'\\u003c'),LAMP:logo,FAV:Buffer.from(icon).toString('base64')}
   const html=(await source('src/index.html')).replace(/@@([A-Z]+)@@/g,(_,key)=>tokens[key])
   if(html.includes('@@')||html.includes('</script><script src')) throw Error('잘못된 삽입')
-  await fs.writeFile(path.join(root,'파롤.html'),html)
+  await fs.writeFile(path.join(root,'parol.html'),html)
   return Buffer.byteLength(html)
 }

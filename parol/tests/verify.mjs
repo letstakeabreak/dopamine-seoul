@@ -19,7 +19,7 @@ export async function verify(context,root=path.resolve(path.dirname(fileURLToPat
   if(!report.length||failed.length)throw Error('규칙 검사 실패 '+JSON.stringify(failed))
   const screens=[]
   if(context){
-    const url=pathToFileURL(path.join(root,'파롤.html')).href
+    const url=pathToFileURL(path.join(root,'parol.html')).href
     for(const [width,height] of [[1440,960],[768,1024],[375,812]]){
       const page=await context.newPage(), issues=[]
       try{
