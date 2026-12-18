@@ -181,6 +181,8 @@ namespace Farol {
   const seoulTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'})
   type LiveState=keyof typeof liveMessages | string[]
   let live:LiveState=location.protocol==='file:'?'file':'loading'
+  const minuteTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+  let liveAt=''
 
   function cityRows(rows:Record<string,string>[]){
     const at=(value:string)=>{
@@ -201,7 +203,7 @@ namespace Farol {
   function liveContent(){
     const retry=btn('retry-live',icon('replay',18)+'다시 시도','bare')
     if(live==='file')return `<p>${liveMessages.file}</p>`
-    const heading=`<div class="city-head"><b>실시간 상권</b><small>${live==='loading'?liveMessages.loading:'서울 열린데이터광장'}</small></div>`
+    const heading=`<div class="city-head"><b>실시간 상권</b><small>${live==='loading'?liveMessages.loading:Array.isArray(live)&&liveAt?'서울 열린데이터광장 실시간 도시데이터, '+liveAt+' 수신':'서울 열린데이터광장'}</small></div>`
     if(typeof live==='string' && live!=='loading'){
       return heading+`<div class="city-message"><p>${liveMessages[live]}</p>${live==='denied'?'':retry}</div>`
     }
@@ -239,6 +241,7 @@ namespace Farol {
       const body=await r.json()
       if(!Array.isArray(body?.rows))return updateLive('error')
       const rows=cityRows(body.rows)
+      if(rows.some(Boolean))liveAt=minuteTime.format(new Date())
       updateLive(rows.some(Boolean)?rows:'empty')
     }catch{
       updateLive(controller.signal.aborted?'timeout':'error')
@@ -471,6 +474,24 @@ namespace Farol {
       </div>
     </section>`
   }
+  let share=0
+  function shareBlock(){
+    const shop=merchant(ledger,date,area.area), sales=allExtra?shop.gross:0
+    const s=costShare(shop.refund,sales,share), cap=costShare(dayLimit(),0,share)
+    return `<section class="share" id="share" aria-label="결제사 분담 가정">
+      <h3>결제사가 환급을 나눠 내면 어떨까요?</h3>
+      <p>한산한 시간대 결제가 늘면 카드사나 간편결제사의 결제 수수료와 이용 실적도 늘어난다는 가정이에요.</p>
+      <fieldset><legend>결제사 분담률 가정</legend><div class="choices">${[0,30,50].map(n=>switchBtn('share-'+n,n+'%',share===n)).join('')}</div></fieldset>
+      ${shop.count?`<dl>
+        <div><dt>지자체 부담액</dt><dd>${won(s.city)}</dd></div>
+        <div><dt>결제사 부담액</dt><dd>${won(s.partner)}</dd></div>
+        <div><dt>분담 1,000원당 늘어난 결제액</dt><dd>${s.perThousand===null?'분담 없음':won(s.perThousand)}</dd></div>
+      </dl>
+      <p class="hint">${area.short} 모의 환급 ${won(shop.refund)} 기준이에요. 늘어난 결제액은 정산 내역의 '${allExtra?'전부 새 결제':'증가 없음'}' 가정을 따라 ${won(sales)}으로 계산했어요.</p>`
+      :`<p>이 구역은 아직 모의 결제가 없어요.</p>${btn('street',area.short+' 기록 보기','bare')}`}
+      <p class="hint">하루 예산 ${won(dayLimit())}을 같은 비율로 나누면 지자체 ${won(cap.city)}, 결제사 ${won(cap.partner)}이에요. 모두 가정이고 실제 분담 계약은 없어요.</p>
+    </section>`
+  }
   function partnership(){
     return `<section class="pilot">
       <h2>결제사와 매장에서는 무엇을 시험할까요?</h2>
@@ -480,6 +501,7 @@ namespace Farol {
         <div><dt>중견 결제 단말기 업체</dt><dd>매장 단말기에 예상 환급액을 띄워요. 점주가 승인과 취소 내역을 맞춰 봐요. 금액이 다르면 오류를 신고해요.</dd></div>
         <div><dt>지자체</dt><dd>개인 정보 없이 구역별로 집계해요. 요일과 시간대를 맞춰요. 두 골목의 결제 변화를 비교해요.</dd></div>
       </dl>
+      ${shareBlock()}
       <p>예산을 지켰는지 먼저 확인해요. 추가 결제와 점주 이익이 함께 늘면 지자체에 유료 도입을 제안해요. 연동비와 운영료를 받는 방식이에요.</p>
       <p>중복 지급이나 예산 초과가 생기면 환급을 멈춰요. 승인 내역부터 대조해요.</p>
     </section>`
@@ -785,6 +807,10 @@ namespace Farol {
     if(id.startsWith('extra-')){
       allExtra=code==='all'
       render(id);say($('.outcome').textContent!);return
+    }
+    if(id.startsWith('share-')){
+      share=Number(code)
+      render(id);say('결제사 분담률 '+share+'% 가정');return
     }
     if(id.startsWith('cap-'))limits.set(date,Number(code))
     if(id.startsWith('rate-'))rate=Number(code)

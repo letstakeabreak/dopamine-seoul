@@ -189,3 +189,9 @@ test('성수의 기준 시각 21시 30분',()=>tryField(1300).next.point?.at,129
 
 test('각 금액에서 원 미만을 버릴 때 차이를 보존',()=>benefits({amount:18019}).difference,-1)
 test('가맹점 결제액이 시간 환급 예산을 잠식하지 않음',()=>F().balance(paid(),day,10000),9100)
+
+test('분담 0%는 지자체가 전부 부담',()=>F().costShare(900,18000,0),{city:900,partner:0,perThousand:null})
+test('분담 30%는 270원',()=>F().costShare(900,18000,30),{city:630,partner:270,perThousand:66667})
+test('홀수 환급액도 두 몫의 합이 같음',()=>{const s=F().costShare(901,0,50);return [s.city,s.partner,s.city+s.partner]},[451,450,901])
+test('증가 없음 가정이면 분담 1,000원당 0원',()=>F().costShare(900,0,50).perThousand,0)
+test('범위 밖 분담률은 결제사 몫 0',()=>F().costShare(900,18000,120),{city:900,partner:0,perThousand:null})

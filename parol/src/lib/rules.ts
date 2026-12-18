@@ -165,3 +165,13 @@ namespace Farol {
     return {now,next,immediate:pointsFor(now),bonus:pointsFor(next)}
   }
 }
+
+namespace Farol {
+  // 결제사 분담률 가정입니다. 원 미만은 지자체 몫으로 남겨 두 몫의 합이 항상 환급액과 같습니다.
+  export function costShare(refund:number,sales:number,share:number){
+    const ok=Number.isFinite(refund)&&refund>=0&&Number.isFinite(share)&&share>=0&&share<=100
+    const partner=ok?Math.floor(refund*share/100):0, city=ok?refund-partner:refund
+    const perThousand=partner>0&&Number.isFinite(sales)&&sales>=0?Math.round(sales*1000/partner):null
+    return {city,partner,perThousand}
+  }
+}

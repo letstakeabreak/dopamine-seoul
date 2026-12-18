@@ -126,6 +126,9 @@ footer button{white-space:nowrap}
 .pilot dl{margin-block:16px}
 .pilot dt{flex:0 0 12em;color:var(--ink);font-weight:600}
 .pilot dd{flex:1;color:var(--sub);font-weight:400;text-align:left;max-width:640px}
+.share{background:var(--paper);border-radius:18px;padding:24px;margin-block:24px}
+.share>p{margin-top:8px}
+.share dd{color:var(--gold);font-weight:600}
 .opsgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start;margin:32px 0 64px}
 .opblock{background:var(--paper);padding:24px;border-radius:18px;min-width:0}
 .opblock .splithead{min-height:44px}
