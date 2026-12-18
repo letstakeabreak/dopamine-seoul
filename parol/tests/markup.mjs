@@ -20,7 +20,8 @@ export function scene(hash='',reply){
   city.contains=()=>false
   Object.assign(targets,{
     '#main':main,'#sheet':sheet,'#sheet-name':part(),'#notice':part(),'#verdict':part(),
-    '#budget':{focus:noop,setAttribute:noop,scrollIntoView:noop},
+    '.outcome':{get textContent(){return words(main.innerHTML.match(/<p class="outcome">(.+?)<\/p>/)[1])}},
+    '#demo-sales':{setAttribute:noop},'#demo-cost':{setAttribute:noop},
     '#city':city,'#estimate':part(),'#effects':part(),
     '#art':{innerHTML:extract(/<template id="art">([\s\S]*?)<\/template>/)},
     '#dataset':{textContent:extract(/<script id="dataset"[^>]*>([\s\S]*?)<\/script>/)}
@@ -41,7 +42,7 @@ export function scene(hash='',reply){
     const source=(sheet.open?'':shell)+view()
     const button=[...source.matchAll(/<button\b[^>]*>/g)].filter(m=>m[0].includes(`data-act="${act}"`))[index]?.[0]
     assert.ok(button&&!/\bdisabled\b/.test(button),`선택할 수 없음: ${act}`)
-    const dataset={act,id:button.match(/data-id="(\d+)"/)?.[1]}
+    const dataset={act,id:button.match(/data-id="([^"]+)"/)?.[1]}
     listeners.click({target:{closest:()=>({dataset})}})
   }
   function input(id,value){
@@ -105,6 +106,36 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   assert.match(words(entry.targets['#estimate'].innerHTML),/1,000원 환급/)
   entry.click('issue')
   assert.match(entry.text(),/20,000원.*1,000원.*2,000원/)
+  entry.click('ledger')
+  const account=()=>entry.text().split('시범 운영을 어떻게')[0]
+  assert.match(account(),/DDP 점주의 결제액 20,000원 모의 결제 1건.*2,000원 전체 환급 1건.*추가 결제 0건 0원/)
+  entry.click('extra-all')
+  assert.match(account(),/2,000원 전체 환급 1건.*추가 결제 1건 20,000원.*환급 비용은 1,000원/)
+  entry.click('trial')
+  entry.click('use-sales')
+  assert.match(words(entry.targets['#effects'].innerHTML),/200,000원/)
+  entry.input('demo-cost','0')
+  assert.doesNotMatch(words(entry.targets['#effects'].innerHTML),/200,000원|NaN|Infinity/)
+  entry.click('close')
+  entry.click('apply-sa')
+  assert.match(account(),/사당 점주의 결제액 0원.*전체 환급 1건.*아직 모의 결제가 없어요/)
+  entry.click('apply-ddp')
+  entry.click('dates')
+  entry.click('date-2026-11-30')
+  entry.click('board-settings')
+  entry.click('cap-900')
+  entry.click('board-accounts')
+  assert.match(account(),/900원 전체 환급 0건/)
+  entry.click('dates')
+  entry.click('date-2026-12-03')
+  assert.match(account(),/2,000원 전체 환급 1건.*3,000원 중 1,000원/)
+  entry.click('board-settings')
+  assert.match(entry.view(),/data-act="cap-900"[^>]*disabled/)
+  entry.click('board-pilot')
+  assert.match(entry.text(),/대기업 결제사.*중견 결제 단말기 업체.*지자체/)
+  entry.click('board-accounts')
+  entry.click('undo')
+  assert.match(account(),/3,000원 전체 환급 0건.*모의 결제가 없어요/)
   for(const [name,expected] of Object.entries({sadang:'42건',missing:'기록이 비었어요',operator:'환급 운영실',
     late:'환급이 쉬고 있어요',warning:'종료될 수 있어요',walk:'도착하면 얼마일까요?',lab:'성수',konkuk:'건대맛의거리'})){
     const page=scene('#'+name)

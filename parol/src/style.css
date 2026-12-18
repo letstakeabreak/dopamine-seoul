@@ -6,7 +6,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min
 button:active:not(:disabled){transform:scale(.975)}
 button:disabled{cursor:default;color:var(--dim);opacity:.8}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:8px}
-main:focus,#sheet-name:focus,#budget:focus{outline:0}
+main:focus,#sheet-name:focus{outline:0}
 h1,h2,h3{font-family:"SF Pro Display","SF Pro",-apple-system,BlinkMacSystemFont,"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.02em;line-height:1.35;text-wrap:balance}
 h1{font-size:40px;letter-spacing:-.03em}h2{font-size:24px;font-weight:600}h3{font-size:19px;font-weight:600}
 p{max-width:640px;color:var(--sub);text-wrap:pretty}
@@ -104,10 +104,30 @@ footer button{white-space:nowrap}
 .ops{padding-top:48px}
 .splithead{gap:16px;flex-wrap:wrap}
 .sub{margin:8px 0 0}
-.opsgrid{display:grid;grid-template-columns:7fr 5fr;gap:24px;align-items:start;margin:32px 0 64px}
+.boards{display:flex;gap:24px;margin-top:16px;border-bottom:1px solid var(--line)}
+.boards button{position:relative;color:var(--sub);min-height:48px}
+.boards button[aria-pressed=true]{color:var(--ink)}
+.boards button[aria-pressed=true]::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--gold)}
+.transactions{margin-top:24px}
+.transactions p{margin-top:8px}
+.accounts,.scenario{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;margin-top:24px}
+#applied .choices,.scenario .choices{background:var(--paper)}
+#applied .choices{max-width:640px}
+.accounts{background:var(--paper);border-radius:18px;padding:24px}
+.accounts .stat{margin:8px 0}
+.scenario{align-items:center;margin-top:48px}
+.scenario p,.pilot>p{margin-top:8px}
+.scenario .choices{margin-top:0}
+.scenario .bare{color:var(--gold)}
+.outcome{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--ink)}
+.outcome strong{font-size:28px;line-height:1.25;color:var(--gold)}
+.pilot{margin-block:48px}
+.pilot dl{margin-block:16px}
+.pilot dt{flex:0 0 12em;color:var(--ink);font-weight:600}
+.pilot dd{flex:1;color:var(--sub);font-weight:400;text-align:left;max-width:640px}
+.opsgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start;margin:32px 0 64px}
 .opblock{background:var(--paper);padding:24px;border-radius:18px;min-width:0}
 .opblock .splithead{min-height:44px}
-.opblock .splithead>span{color:var(--sub);font-size:16px}
 .stat{font-size:40px;font-weight:700;letter-spacing:-.03em;color:var(--gold);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;line-height:1.35;margin-top:12px}
 .stat span{font-size:16px;color:var(--sub);font-weight:500;letter-spacing:-.02em}
 .matrix{margin-top:24px}
@@ -129,7 +149,7 @@ footer button{white-space:nowrap}
 .key .tag{font-size:14px}
 .budgetbar{height:8px;border-radius:8px;overflow:hidden;margin-top:16px;background:var(--line)}
 .budgetbar span{display:block;height:100%;background:var(--gold)}
-.opblock h3,dialog h3{margin-top:24px}
+dialog h3{margin-top:24px}
 .opblock>.bare{margin-top:16px;color:var(--gold)}
 .billrow{display:grid;grid-template-columns:1fr auto auto;gap:16px;padding-block:12px;border-bottom:1px solid var(--line)}
 .billrow small,.listrow small{display:block;margin-top:4px}
@@ -257,7 +277,13 @@ input[type="text"],.fields>*,.pairedgrid>*,.opsgrid>*,.stage>*,.live li>*{min-wi
   .rowname{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;justify-content:start}
   .key{gap:8px 16px}
   .choice{padding-inline:4px;min-width:44px}
-  #applied .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .boards{justify-content:space-between;gap:8px}
+  .accounts,.scenario{grid-template-columns:minmax(0,1fr);gap:24px}
+  .accounts{padding:16px;margin-top:16px}
+  .accounts .stat{font-size:28px;gap:8px}
+  .scenario{margin-top:32px;gap:16px}
+  .pilot dl div{display:block}
+  .pilot dd{margin-top:4px}
   .billrow{gap:8px}
   dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding:0 16px max(24px,env(safe-area-inset-bottom));max-height:calc(100dvh - 24px)}
   .sheethead{min-height:64px}
@@ -287,7 +313,7 @@ input[type="text"],.fields>*,.pairedgrid>*,.opsgrid>*,.stage>*,.live li>*{min-wi
 #estimate .primary{margin-top:16px}
 @media(max-width:767px){.timebox{padding-top:8px}.opblock{padding-top:16px}.barline.now{min-width:4px}.choices{gap:4px}}
 
-#store-benefit dl{margin-top:8px}#store-benefit dl div{padding:8px 0}.pin,.cells input{cursor:pointer}
+.pin,.cells input{cursor:pointer}
 .pin.warn{clip-path:none}
 .pin:focus-visible,.pin:focus{outline:0}
 .pin:focus-visible .hit,.pin:hover .hit{stroke:var(--gold);stroke-width:2}
