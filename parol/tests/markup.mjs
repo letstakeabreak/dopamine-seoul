@@ -28,7 +28,10 @@ export function scene(hash='',reply){
   })
   const document={...part(),querySelectorAll:()=>[],hasFocus:()=>true,documentElement:{dataset:{}},
     addEventListener:(type,fn)=>{listeners[type]=fn}}
-  const window={addEventListener:noop,scrollTo:noop,setTimeout:noop,clearTimeout:noop}
+  let timer
+  const window={addEventListener:noop,scrollTo:noop,
+    setTimeout(fn,ms){timer={fn,ms};return 1},clearTimeout(){timer=undefined}}
+  function tick(ms){assert.equal(timer?.ms,ms);timer.fn()}
   const location={hash,protocol:reply?'https:':'file:'}
   const requests=[]
   const fetch=async (url,options)=>{
@@ -37,7 +40,12 @@ export function scene(hash='',reply){
     return reply(options.signal)
   }
   script.runInNewContext({document,window,location,fetch,AbortController},{timeout:5000})
-  const view=()=>sheet.open?sheet.innerHTML:main.innerHTML
+  function view(){
+    if(sheet.open)return sheet.innerHTML
+    if(!city.innerHTML)return main.innerHTML
+    return main.innerHTML.replace(/(<div id="city"[^>]*>)[\s\S]*?(<\/div>\s*<p class="replay-note")/,
+      (_,start,end)=>start+city.innerHTML+end)
+  }
   function click(act,index=0){
     const source=(sheet.open?'':shell)+view()
     const button=[...source.matchAll(/<button\b[^>]*>/g)].filter(m=>m[0].includes(`data-act="${act}"`))[index]?.[0]
@@ -49,7 +57,7 @@ export function scene(hash='',reply){
     assert.ok(view().includes(`id="${id}"`))
     listeners.input({target:{id,value,setAttribute:noop}})
   }
-  return {view,click,input,targets,requests,text:()=>words(view())}
+  return {view,click,input,tick,targets,requests,text:()=>words(view())}
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
@@ -63,6 +71,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   click('quick')
   assert.match(text(),/모의 영수증.*2,100원/)
   click('close')
+  assert.match(text(),/DDP 발행 완료/)
   click('existing')
   assert.match(text(),/2,100원/)
   click('ledger')
@@ -114,6 +123,11 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   entry.click('trial')
   entry.click('use-sales')
   assert.match(words(entry.targets['#effects'].innerHTML),/200,000원/)
+  entry.click('close')
+  entry.click('apply-sa')
+  entry.click('trial')
+  assert.doesNotMatch(entry.text(),/200,000원/)
+  assert.doesNotMatch(entry.view(),/value="(?:20000|1000)"/)
   entry.input('demo-cost','0')
   assert.doesNotMatch(words(entry.targets['#effects'].innerHTML),/200,000원|NaN|Infinity/)
   entry.click('close')
@@ -136,6 +150,13 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   entry.click('board-accounts')
   entry.click('undo')
   assert.match(account(),/3,000원 전체 환급 0건.*모의 결제가 없어요/)
+  const reasons=scene('#konkuk')
+  for(const id of ['ops','board-settings','steps-3','street','why'])reasons.click(id)
+  assert.match(reasons.text(),/18:10 수집.*18:20 수집.*18:30 수집.*3회 연속/)
+  const limit=scene('#operator')
+  for(const id of ['board-settings','cap-900','rate-7','street'])limit.click(id)
+  assert.match(limit.text(),/DDP 예산 부족.*예산이 부족해요/)
+  assert.doesNotMatch(limit.view(),/data-act="quick"/)
   for(const [name,expected] of Object.entries({sadang:'42건',missing:'기록이 비었어요',operator:'환급 운영실',
     late:'환급이 쉬고 있어요',warning:'종료될 수 있어요',walk:'도착하면 얼마일까요?',lab:'성수',konkuk:'건대맛의거리'})){
     const page=scene('#'+name)

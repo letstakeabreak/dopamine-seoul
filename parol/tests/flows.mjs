@@ -33,7 +33,16 @@ export async function exercise(page, url) {
   await act('wait-10')
   await check('DDP 10분 뒤 중복 보류','계산 보류','#estimate')
   await act('close')
+  for(const selector of ['.walkline [data-act="walk"]','footer [data-act="info"]']){
+    const opener=page.locator(selector)
+    await opener.focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Escape')
+    if(!await opener.evaluate(el=>el===document.activeElement))throw Error('시작 버튼으로 돌아오지 않음 '+selector)
+    results.push('하단 버튼 초점 복구 '+selector)
+  }
   await page.goto(url+'#konkuk')
+  await page.reload()
   await check('건대 기록 재생','건대맛의거리')
   await check('수집 시각','18:30')
   await check('집계 시각','18:10')

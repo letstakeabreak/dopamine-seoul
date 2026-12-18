@@ -1,6 +1,7 @@
 namespace Farol {
   type Site={id:string,name:string,area:string,district:string,station:string,exit:string,route:string,way:string,short:string,x?:number,y?:number}
-  const ddp:Site={id:'ddp',name:'DDP',area:'DDP(동대문디자인플라자)',district:'',station:'DDP',exit:'달',route:'동대문디자인플라자 일대',way:'이 구역에 가맹점이 있다고 가정해요.',short:'DDP'}
+  const ddp:Site={id:'ddp',name:'DDP',area:'DDP(동대문디자인플라자)',district:'',station:'DDP',exit:'달',
+    route:'동대문디자인플라자 일대',way:'이곳에 가맹점이 있다고 가정해요.',short:'DDP'}
   const sites:Site[]=[
     {id:'ku',name:'건대맛의거리',area:'건대입구역',district:'광진구 화양동',station:'건대입구',exit:'1',route:'건대입구역 1번 출구',way:'출구 뒤편 맛의거리로 들어가세요.',short:'건대',x:265,y:147},
     {id:'sa',name:'사당1동 먹자골목',area:'사당역',district:'동작구 사당1동',station:'사당',exit:'8',route:'사당역 8번 출구',way:'동작구 쪽 사당1동 먹자골목 표지를 찾으세요.',short:'사당',x:146,y:210},
@@ -25,6 +26,7 @@ namespace Farol {
   const limits=new Map<string,number>()
   const dayLimit=()=>limits.get(date)??3000
   let ledger:Receipt[]=[], bill:Receipt|undefined, focusOrigin='', panel='', flash=''
+  let opener:HTMLElement|null=null
   const customDates=new Set<string>()
   let player:number|undefined
   const won=(n:number)=>n.toLocaleString('ko-KR')+'원'
@@ -56,11 +58,19 @@ namespace Farol {
   const btn=(id:string,label:string,cls='',arg='')=>`<button data-act="${id}" class="${cls}" ${arg}>${label}</button>`
   const switchBtn=(id:string,label:string,on:boolean)=>btn(id,label,'choice',`aria-pressed="${on}"`)
   const signal=(kind:State)=>`<span class="signal ${kind}" aria-hidden="true"></span>`
-  const tag=(k:State)=>`<span class="tag ${k}">${signal(k)}${marks[k]}</span>`
+  const tag=(k:State,label=marks[k])=>`<span class="tag ${k}">${signal(k)}${label}</span>`
   const state=(s:Site=area,n=slot):State=>cash()===0?'budget':get(s,n).kind
+  const exampleOrder=(s=area):Basket=>({...cart(),area:s.area,rule:rules[s.id],amount:example,member:true,minutes:0})
+  const preview=(s=area)=>quote(points,exampleOrder(s),ledger)
+  function offer(s=area){
+    const q=preview(s)
+    if(ledger.some(r=>r.id===q.id))return '발행 완료'
+    if(q.reason==='budget'&&q.left>0)return '예산 부족'
+    return marks[state(s)]
+  }
   function districts(){
     const choose=(s:Site,label:string)=>btn('zone-'+s.id,
-      `<b>${label}</b>${tag(state(s))}`,'zone',`aria-pressed="${s===area}"`)
+      `<b>${label}</b>${tag(state(s),offer(s))}`,'zone',`aria-pressed="${s===area}"`)
     const other=area!==ddp&&area!==sadang
     return `<div class="districts" role="group" aria-label="같은 시각의 환급 조건 비교">
       ${choose(ddp,'DDP')}${choose(sadang,'사당역')}
@@ -98,7 +108,7 @@ namespace Farol {
     }
   }
   function hero(){
-    const d=get(), k=state(), q=quote(points,{...cart(),amount:example,member:true,minutes:0},ledger)
+    const d=get(), k=state(), q=preview()
     const available=eligible(k), past=ledger.find(x=>x.id===q.id)
     const shortFunds=q.reason==='budget' && k!=='budget'
     const label=shortFunds?'예산이 부족해요':past?'이미 계산한 거래예요':lead[k]
@@ -128,7 +138,7 @@ namespace Farol {
         ${districts()}
         <h1 class="verdict"><span>${area.name}${q.reason==='ok'?'에서':''}</span>${value}</h1>
         <p>${desc}</p>
-        ${q.reason==='ok'?`<p>가상 가맹점에서 달빛상품권 ${won(example)}을 쓰고 ${rate}%를 돌려받는 가정이에요.</p>`:''}
+        ${q.reason==='ok'?`<p>달빛상품권 ${won(example)}에 ${rate}%를 적용했어요. 가맹점 결제를 가정한 예시예요.</p>`:''}
         <div class="actions">${action}${adjust}</div>
       </div>
       <div class="art">${streetArt}
@@ -161,10 +171,10 @@ namespace Farol {
   }
   const liveMessages={
     loading:'불러오고 있어요.',
-    empty:'아직 실시간 정보가 없어요. 위의 저녁 기록으로 계속 체험하세요.',
+    empty:'아직 실시간 정보가 없어요. 위의 기록으로 체험하세요.',
     error:'실시간 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',
     timeout:'실시간 응답이 늦어요. 잠시 후 다시 시도해 주세요.',
-    denied:'실시간 정보를 볼 수 없어요. 위의 저녁 기록으로 계속 체험하세요.',
+    denied:'실시간 정보를 볼 수 없어요. 위의 기록으로 체험하세요.',
     file:'파일에서는 저장된 기록만 볼 수 있어요.'
   }
   const cityAreas=[sadang.area,ddp.area]
@@ -206,7 +216,7 @@ namespace Farol {
     return `<section class="live" aria-label="실시간 도시데이터">
       <div id="city" role="status" aria-atomic="true" tabindex="-1">${liveContent()}</div>
       <p class="replay-note"><b>${icon('time',18)}${shortDay()}</b>
-        ${day?'환급 판정은 오후 5시부터예요. 지금은 저장된 기록으로 체험하세요.':'실시간 정보는 참고용이에요. 환급은 위의 연속 기록으로 계산해요.'}</p>
+        ${day?'환급 판정은 오후 5시부터예요. 지금은 저장된 기록으로 체험하세요.':'실시간 정보는 참고용이에요. 환급은 위의 기록으로 계산해요.'}</p>
     </section>`
   }
   function updateLive(next:LiveState){
@@ -243,13 +253,13 @@ namespace Farol {
     }
     return `<section class="below evidence">
       <div><h2>사당역은 결제가 줄어도 왜 환급이 없을까요?</h2>
-        <p>12월 3일 두 시각 모두 상권이 바쁜 단계 이상이었어요. 수집 시각을 눌러 판정 근거를 살펴보세요.</p>
+        <p>12월 3일 두 시각 모두 바쁜 단계 이상이었어요. 시각을 눌러 근거를 살펴보세요.</p>
         ${btn('home','DDP 19:30 기록으로 돌아가기','bare')}</div>
       <div class="samples">${record(1260)}${record(1350)}</div>
     </section>`
   }
   function street(){
-    return hero()+scrubber()+`<p class="record-source">${customDates.has(date)?'직접 불러온 상권 기록이에요.':'서울 열린데이터광장 실시간 도시데이터를 2026년 11월 26일부터 12월 3일까지 5일간 수집했어요.'}</p>
+    return hero()+scrubber()+`<p class="record-source">${customDates.has(date)?'직접 불러온 상권 기록이에요.':'서울 열린데이터광장 실시간 도시데이터를 2026년 11월 26일부터 12월 3일 사이에 5일간 수집했어요.'}</p>
     ${liveStrip()}
     <section class="walkline">${icon('route',28)}<div><h2>${area.route}</h2>
       <p>${area.way} ${area===ddp?'거리 그림은 예시예요.':'가게에서 달빛상품권 가맹 표시를 확인하세요.'}</p></div>
@@ -264,7 +274,7 @@ namespace Farol {
       const k=state(s)
       const mark=k==='open'?'<circle r="8"/>':k==='warn'?'<path d="M-9 7l9-16 9 16z"/>':k==='closed'?'<rect x="-7" y="-7" width="14" height="14" rx="3"/>':'<path d="M-7-7l14 14m-14 0L7-7" fill="none" stroke="currentColor" stroke-width="4"/>'
       const x=s.id==='ku'||s.id==='ch'?17:-17
-      return `<g transform="translate(${s.x} ${s.y})" class="pin ${k}" data-act="pin-${s.id}" role="button" tabindex="0" aria-label="${s.name} ${marks[k]} 선택"><rect class="hit" x="-28" y="-28" width="56" height="56" rx="8" fill="transparent"/><circle r="14" fill="#101b31"/><g fill="currentColor">${mark}</g><text x="${x}" y="6" font-size="16" font-weight="600" text-anchor="${x>0?'start':'end'}" fill="#fff">${s.short}</text></g>`
+      return `<g transform="translate(${s.x} ${s.y})" class="pin ${k}" data-act="pin-${s.id}" role="button" tabindex="0" aria-label="${s.name} ${offer(s)} 선택"><rect class="hit" x="-28" y="-28" width="56" height="56" rx="8" fill="transparent"/><circle r="14" fill="#101b31"/><g fill="currentColor">${mark}</g><text x="${x}" y="6" font-size="16" font-weight="600" text-anchor="${x>0?'start':'end'}" fill="#fff">${s.short}</text></g>`
     }).join('')
     return `<svg class="seoul" viewBox="0 0 354 240" role="group" aria-label="서울 네 골목의 상대 위치를 표시한 개략도">
     <path d="M18 121l27-50 32 27 13-7 12-29 26-11 13 13 11 14 23-20 3-22 21-17 11 6 17-18 20 10 1 32 11 16-7 31 16 14-3 18 19 15 32-16 22 13-7 27-22 4-16 26-19-2-19 16-27-5-14 21-44-4-23-7-15 12-31-11-9-27-21 10-17-18 9-31-41-10z" fill="#29435B"/>
@@ -276,7 +286,7 @@ namespace Farol {
   function places(){
     return panelHead('골목 바꾸기')+`<p>${dateKo(date)} ${clock(slot)}에 수집한 기록이에요.</p>
       ${mapView()}<p class="hint">네 골목의 위치를 간단히 그렸어요. DDP는 아래 목록에서 가상 가맹점으로 체험하세요.</p>
-      <div class="list">${sites.map(s=>btn('choose-'+s.id,`<span>${s.name}<small>${s.area} 기준</small></span>${tag(state(s))}`,'listrow',s===area?'aria-current="true"':'')).join('')}</div>`
+      <div class="list">${sites.map(s=>btn('choose-'+s.id,`<span>${s.name}<small>${s.area} 기준</small></span>${tag(state(s),offer(s))}`,'listrow',s===area?'aria-current="true"':'')).join('')}</div>`
   }
   function dates(){
     const days=[...new Set(points.map(p=>p.date))].reverse()
@@ -284,16 +294,16 @@ namespace Farol {
     <div class="list">${days.map(d=>btn('date-'+d,`<span>${d.slice(0,4)}년 ${dateKo(d)}<small>${customDates.has(d)?'이 기기에서 불러온 파일':d===firstDay?'네 골목과 DDP':'건대와 DDP'}</small></span>${date===d?icon('tick'):icon('right',18)}`,'listrow')).join('')}</div>`
   }
   function why(){
-    const d=get(), p=d.point, earlier=get(area,slot-10).point
+    const recent=Array.from({length:rule.steps},(_,i)=>slot-(rule.steps-1-i)*10).filter(t=>t>=1080)
     const v=(q:Point|undefined)=>q&&!q.error?`${clock(q.at)}　${level(q)}　${q.count}건`:'집계 없음'
-    return panelHead('어떻게 정했나요?')+`<div class="splithead"><h3>${area.name}</h3>${tag(state())}</div>
+    return panelHead('어떻게 정했나요?')+`<div class="splithead"><h3>${area.name}</h3>${tag(state(),offer())}</div>
       <p>${area.area} 구역의 신한카드 내국인 결제 표본이에요. 가게마다 손님이 몇 명인지는 알 수 없어요.</p>
-      ${entries([[clock(slot-10)+' 수집',v(earlier)],[clock(slot)+' 수집',v(p)]])}
+      ${entries(recent.map(t=>[clock(t)+' 수집',v(get(area,t).point)]))}
       <p class="hint">오른쪽은 상권 기준 시각, 단계와 결제 건수예요.</p>
       <h3>한 번 바뀌어도 조금 더 지켜봐요</h3>
       <p>${standard()} 단계가 ${rule.steps}회 연속이면 환급을 열어요. 바쁜 단계 이상이 한 번이면 주의하고 두 번이면 쉬어요.</p>
       <p>서울시가 매긴 상권 단계를 써요. 같은 건수여도 동네와 시간에 따라 다를 수 있어요.</p>
-      <p>자료가 30분 넘게 늦거나 같은 집계가 반복되면 판단을 멈춰요. 시간 기준은 이 시연에서 정했어요.</p>
+      <p>같은 집계가 반복되거나 30분 넘게 늦으면 환급을 보류해요. 시연에서 정한 기준이에요.</p>
       ${btn('close','확인했어요','primary full')}`
   }
   const refusal:Partial<Record<Reason,string>>={
@@ -349,6 +359,7 @@ namespace Farol {
   }
 
   const pilot:Record<string,number>={}
+  const copied=new Set<string>()
   function pilotText(){
     const f=compare(pilot.a,pilot.b,pilot.c,pilot.d,pilot.sales,pilot.cost)
     const d=f.gap, success=arrivalRate(pilot.visits,pilot.paid)
@@ -463,13 +474,13 @@ namespace Farol {
   function partnership(){
     return `<section class="pilot">
       <h2>결제사와 매장에서는 무엇을 시험할까요?</h2>
-      <p>기업과의 실증 제안이에요. 아직 제휴나 실제 정산은 시작하지 않았어요.</p>
+      <p>기업과 함께할 실증(PoC)을 제안해요. 제휴와 실제 정산은 아직 시작하지 않았어요.</p>
       <dl>
         <div><dt>대기업 결제사</dt><dd>가맹점과 승인 시각으로 환급 여부를 조회해요. 같은 거래의 중복 지급을 막고 취소하면 예산을 돌려놓아요.</dd></div>
         <div><dt>중견 결제 단말기 업체</dt><dd>매장 단말기에 예상 환급액을 띄워요. 점주가 승인과 취소 내역을 맞춰 보고 오류를 신고해요.</dd></div>
-        <div><dt>지자체</dt><dd>개인 정보 없이 구역별로 집계해요. 같은 요일과 시간대에 참여 골목과 비교 골목의 결제 변화를 살펴봐요.</dd></div>
+        <div><dt>지자체</dt><dd>개인 정보 없이 구역별로 집계해요. 같은 요일과 시간대에 두 골목의 결제 변화를 비교해요.</dd></div>
       </dl>
-      <p>예산 안에서 추가 결제와 점주 이익이 함께 늘면 지자체에 운영실 도입을 제안해요. 연동비와 운영료를 받는 사업 모델이에요.</p>
+      <p>예산 안에서 추가 결제와 점주 이익이 함께 늘면 지자체에 유료 도입을 제안해요. 연동비와 운영료를 받는 방식이에요.</p>
       <p>중복 지급이나 예산 초과가 생기면 지급을 멈추고 승인 내역부터 대조해요.</p>
     </section>`
   }
@@ -500,7 +511,7 @@ namespace Farol {
     const line=sites.map((s,index)=>{
       const summary=values[index]
       return `<div class="streetrow">
-        ${btn('visit-'+s.id,`<b>${s.name}</b><small>${s===ddp?'동대문디자인플라자':s.area}</small>`,'rowname')}
+        ${btn('visit-'+s.id,`<b>${s.name}</b><small class="gridstate">${marks[get(s).kind]}</small>`,'rowname')}
         <div class="cells"><input type="range" min="0" max="29" step="1" value="${(slot-1080)/10}" id="grid-${s.id}" aria-label="${s.name} 수집 시각" aria-valuetext="${clock(slot)} ${marks[get(s).kind]}">${slots().map(n=>{const k=get(s,n).kind;return `<span aria-hidden="true" class="${k} ${n===slot?'selected':''}"></span>`}).join('')}</div>
         ${btn('visit-'+s.id,summary.valid?summary.valid+' 중 '+summary.strict:'기록 없음','fraction','aria-label="'+s.name+' 기록에서 보기"')}
       </div>`
@@ -512,9 +523,9 @@ namespace Farol {
         <p class="sub"><span id="currentSlot">${clock(slot)}</span> 수집 기준으로 표시했어요. 비율은 선택한 날의 전체 기록에서 계산해요.</p>
         <div class="matrix">
         ${line}
-        <div class="streetrow scale"><span>골목과 기준 구역</span><div class="ticks"><span>18시</span><span>19시</span><span>20시</span><span>21시</span><span>22시</span><span>23시</span></div><span>가능 구간</span></div>
+        <div class="streetrow scale"><span>골목과 판정</span><div class="ticks"><span>18시</span><span>19시</span><span>20시</span><span>21시</span><span>22시</span><span>23시</span></div><span>가능 구간</span></div>
         </div>
-        <div class="key">${tag('open')}${tag('warn')}${tag('closed')}${tag('missing')}</div>
+        <div class="key">${tag('open')}${tag('warn')}${tag('hold')}${tag('closed')}${tag('missing')}</div>
         <p class="hint">${area.name}에만 적용해요. 주의 구간도 환급 가능 건수에 포함해요.</p>
         <fieldset><legend>환급을 여는 상권 단계</legend><div class="choices">${switchBtn('standard','보통까지',!rule.onlyQuiet)}${switchBtn('strict','한산만',rule.onlyQuiet)}</div></fieldset>
         <fieldset><legend>필요한 연속 집계</legend><div class="choices">${[2,3].map(n=>switchBtn('steps-'+n,n+'회',rule.steps===n)).join('')}</div></fieldset>
@@ -547,8 +558,14 @@ namespace Farol {
     if(focus) focusAct(focus)
   }
   function hide(returnFocus=true){
+    for(const key of copied)delete pilot[key]
+    copied.clear()
     dialog.close(); panel=''; dialog.innerHTML=''
-    if(returnFocus)focusAct(focusOrigin)
+    if(returnFocus){
+      if(opener?.isConnected&&opener.dataset.act===focusOrigin)opener.focus()
+      else focusAct(focusOrigin)
+    }
+    opener=null
   }
   function stop(){
     if(player!==undefined)window.clearTimeout(player)
@@ -572,7 +589,7 @@ namespace Farol {
   function jump(n:number,focus=''){
     slot=Math.min(1370,Math.max(1080,n))
     render(focus)
-    say(clock(slot)+' 수집, '+area.name+', '+marks[state()])
+    say(clock(slot)+' 수집, '+area.name+', '+offer())
   }
   function play(){
     let remaining=2
@@ -634,7 +651,7 @@ namespace Farol {
     document.querySelectorAll<HTMLElement>('.sample').forEach(el=>{
       el.setAttribute('aria-pressed',String(date===firstDay&&area===sadang&&el.dataset.act==='sample-'+slot))
     })
-    say(clock(slot)+' 수집, '+marks[state()])
+    say(clock(slot)+' 수집, '+offer())
   }
   document.addEventListener('keydown',e=>{
     if((e.target as Element).closest('.pin') && ['Enter',' '].includes(e.key)){
@@ -650,7 +667,9 @@ namespace Farol {
       const all=document.querySelectorAll<HTMLInputElement>('.cells input')
       all.forEach((input,i)=>{
         input.value=field.value
-        input.setAttribute('aria-valuetext',clock(slot)+' '+marks[get(sites[i]).kind])
+        const status=marks[get(sites[i]).kind]
+        input.setAttribute('aria-valuetext',clock(slot)+' '+status)
+        $('.gridstate',input.closest('.streetrow')!).textContent=status
         input.parentElement!.querySelectorAll('span').forEach((node,j)=>node.classList.toggle('selected',j===Number(field.value)))
       })
       const site=sites.find(s=>s.id===field.id.slice(5))!
@@ -667,6 +686,7 @@ namespace Farol {
       const val=field.value.trim()
       const good=key==='sales'?/^-?\d{1,10}$/.test(val):/^\d{1,10}$/.test(val)
       field.setAttribute('aria-invalid',String(!good))
+      copied.delete(key)
       pilot[key]=good?Number(val):NaN
       $('#effects').innerHTML=pilotText()
     }
@@ -685,6 +705,7 @@ namespace Farol {
   document.addEventListener('click',e=>{
     const el=(e.target as Element).closest<HTMLButtonElement>('[data-act]')
     if(!el||el.disabled)return
+    if(!dialog.open)opener=el
     const id=el.dataset.act!, code=id.split('-')[1]
     if(id==='play'){if(player!==undefined){stop();render('play')}else play();return}
     if(player!==undefined){stop();render(id==='retry-live'?id:'')}
@@ -718,7 +739,7 @@ namespace Farol {
       for(const [key,value] of Object.entries({sales:allExtra?shop.gross:0,cost:shop.refund})){
         const field=$<HTMLInputElement>('#demo-'+key)
         field.value=String(value);field.setAttribute('aria-invalid','false')
-        pilot[key]=value
+        copied.add(key);pilot[key]=value
       }
       $('#effects').innerHTML=pilotText();return
     }
@@ -735,13 +756,13 @@ namespace Farol {
       if(id.startsWith('apply-')){render(id);say(area.name+' 기준 설정');return}
       if(dialog.open)hide(false)
       switchRole('street')
-      say(area.name+' '+marks[state()]);return
+      say(area.name+' '+offer());return
     }
     if(id.startsWith('date-')){chooseDate(id.slice(5));return}
     if(id.startsWith('wait-')){minutes=Number(code);refreshWalk(id);return}
     if(id.startsWith('member-')){member=code==='yes';refreshWalk(id);return}
     if(id==='issue'||id==='quick'){
-      const order=id==='quick'?{...cart(),minutes:0,member:true,amount:example}:cart()
+      const order=id==='quick'?exampleOrder():cart()
       const next=issue(points,order,ledger)
       if(next===ledger)return
       bill=next.at(-1);ledger=next;slot=bill!.slot;minutes=0
