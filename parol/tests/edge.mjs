@@ -71,7 +71,7 @@ export async function edge(page,url,csv){
   await go()
   await act('dates')
   await act('date-2026-11-30')
-  await check('.timebox','11월 30일','기존 저장 날짜 선택')
+  await check('.dates','11월 30일','기존 저장 날짜 선택')
   await act('places')
   await act('choose-ch')
   await check('.hero','기록이 없어요','창동 관측 전')
