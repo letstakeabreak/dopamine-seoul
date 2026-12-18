@@ -1,0 +1,36 @@
+name: briefing
+on:
+  push:
+  issues:
+    types: [opened, edited, labeled, unlabeled, assigned, unassigned, closed, reopened]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+concurrency: { group: briefing, cancel-in-progress: true }
+permissions: { contents: write, issues: read }
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: 이전 브리핑 가져오기
+        run: |
+          mkdir -p out
+          git fetch origin briefing 2>/dev/null && git show origin/briefing:briefing.json > out/briefing.json 2>/dev/null || true
+      - name: 브리핑 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BRIEF_DAILY_CAP: "200"
+        run: node scripts/briefing.mjs
+      - name: briefing 브랜치에 올리기
+        run: |
+          cp -r dashboard/. out/ 2>/dev/null || true
+          cd out && git init -q -b briefing && git add -A
+          git -c user.name=briefing-bot -c user.email=bot@users.noreply.github.com commit -qm "briefing $(date -u +%H:%M)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" briefing

@@ -1,0 +1,35 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: 규칙 검사 (check.py)
+        run: python3 scripts/check.py
+      - name: PR 크기 300줄 이하 (integration 라벨은 여러 이슈를 묶은 통합 PR이라 제외)
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'integration')
+        run: |
+          n=$(git diff --numstat origin/${{ github.base_ref }}...HEAD -- . ':!**/package-lock.json' | awk '{s+=$1+$2} END{print s+0}')
+          echo "변경 줄 수: $n"; [ "$n" -le 300 ] || { echo "PR이 300줄을 넘습니다. 이슈를 나눠 주세요."; exit 1; }
+      - name: 계약 파일 담당 확인
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -q '^shared/contract.ts$'; then
+            echo "${{ github.head_ref }}" | grep -q '^claude/' || { echo "shared/contract.ts는 claude 레인만 고칩니다. 이슈로 요청하세요."; exit 1; }
+          fi
+      - name: 서버 빌드와 테스트
+        if: hashFiles('api/package.json') != ''
+        run: cd api && npm ci && npm run build --if-present && npm test --if-present
+      - name: 화면 빌드
+        if: hashFiles('web/package.json') != ''
+        run: cd web && npm ci && npm run build --if-present
+      - name: 테스트
+        if: hashFiles('tests/package.json') != ''
+        run: cd tests && npm ci && npm test --if-present
