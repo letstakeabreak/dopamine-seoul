@@ -7,3 +7,6 @@
 - 17:00 [claude] #7 충돌 해결: origin/main을 merge, LOG는 양쪽 유지, TASKS는 T1과 T2 모두 완료 / 확인: npm run build 통과(374142 bytes), check.py 통과 실패 0건, node tools/city.test.mjs 통과
 - 17:20 [codex] T3 #3 실시간 상권의 낮 안내, 빈 응답, 로딩, 오류와 재시도, 기록 출처 및 초점 보존 / 확인: check: 통과, 실패 0건, 경고 0건, 화면 파일 5개 검사 / npm run build 출력 built 378859 bytes, npm run site 결과와 동일. WebKit에서 375, 390, 768, 1440px 각 9개 상태에 가로 넘침과 겹침 0건. 사당역과 DDP는 모의 응답만 사용했습니다. 캡처는 docs/qa/issue-3/에 있습니다.
 - 16:55 [codex] T4 #4 판정 경계 20건과 화면 되감기 및 누락 안내 검증 추가 / 확인: check: 통과, 실패 0건, 경고 0건, 화면 파일 5개 검사 / npm run build 출력 built 374142 bytes, node parol/tests/verify.mjs 규칙 115건 통과, node tools/city.test.mjs 출력 city 시험 통과 / WebKit에서 /api/city 204 모의 응답으로 verify(context)를 실행해 375, 390, 768, 1440px 각 84건 통과, 외부 요청 0건. 판정 코드는 유지했습니다.
+- 22:11 [codex] T8 파롤 재설계 막힘 / 기존 버전 확인: check: 통과, 실패 0건, 경고 0건, 화면 파일 5개 검사 / 빌드 378859 bytes, 규칙 115건 통과. WebKit 앱 등록 단계에서 두 번 종료되어 중단했습니다. docs/REDESIGN.md에 증거와 재개 지점을 남겼습니다.
+- 23:42 [codex] T8 추가 지시에 따라 재개했습니다. / 확인: 기존 코드와 12월 3일 수집 원본 170, 191, 209, 212, 398, 587행을 대조했습니다. / 브라우저는 실행하지 않고 정적 점검으로 대체합니다.
+- 23:43 [codex] T8 설계안 두 개와 심사 대응표를 정리했습니다. / 확인: 기존 HTML의 화면 3개와 대화상자 7개를 Node로 추적했습니다. / DDP 19시 30분부터 시작하고 실시간 정보는 별도로 표시합니다.
