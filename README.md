@@ -6,3 +6,5 @@
 - 에이전트 공용 규칙: `AGENTS.md`
 - 사전 코드: `parol/`(예선 이후 12/16까지 만든 단일 HTML 앱), 수집 데이터: `data/realtime/`(서울 실시간 도시데이터, 2026-11-26부터 12-03까지 5일)
 - 빌드: `npm install` 후 `npm run build`가 `parol/parol.html`을 만듭니다.
+
+- 임시 대시보드: `node dashboard/server.mjs`를 실행하고 http://127.0.0.1:4100 을 엽니다. 기기마다 따로 켜며, 체크인과 체크아웃은 `scripts/handoff.sh`를 부릅니다. 제출 후에는 지워도 됩니다.
