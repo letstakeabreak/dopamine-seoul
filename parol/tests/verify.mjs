@@ -20,7 +20,7 @@ export async function verify(context,root=path.resolve(path.dirname(fileURLToPat
   const screens=[]
   if(context){
     const url=pathToFileURL(path.join(root,'parol.html')).href
-    for(const [width,height] of [[1440,960],[768,1024],[375,812]]){
+    for(const [width,height] of [[1440,960],[768,1024],[390,844],[375,812]]){
       const page=await context.newPage(), issues=[]
       try{
         await page.setViewportSize({width,height})
@@ -35,4 +35,9 @@ export async function verify(context,root=path.resolve(path.dirname(fileURLToPat
     }
   }
   return {rules:report.length,screens}
+}
+
+// 빌드의 타입 검사와 별도로 node parol/tests/verify.mjs에서 규칙을 실행합니다.
+if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){
+  console.log(`규칙 시험 통과 ${(await verify()).rules}건`)
 }
