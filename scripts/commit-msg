@@ -1,0 +1,2 @@
+#!/bin/sh
+grep -Eq '^\[(claude|codex|agy|devin|setup|user)\] ' "$1" || { echo "commit-msg: 메시지 앞에 [claude], [codex], [agy] 중 하나를 붙입니다." >&2; exit 1; }
