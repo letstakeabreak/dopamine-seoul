@@ -19,13 +19,14 @@ namespace Farol {
   }
   const example=18000
   let rate=5, budget=3000, amount=example, minutes=0, member=true
-  let ledger:Receipt[]=[], bill:Receipt|undefined, focusOrigin='', panel='', flash='', customDate=''
+  let ledger:Receipt[]=[], bill:Receipt|undefined, focusOrigin='', panel='', flash=''
+  const customDates=new Set<string>()
   let player:number|undefined
   const won=(n:number)=>n.toLocaleString('ko-KR')+'원'
   const pad=(n:number)=>String(n).padStart(2,'0')
   const clock=(n:number)=>pad(Math.floor(n/60))+':'+pad(n%60)
   const dateKo=(d:string)=>Number(d.slice(5,7))+'월 '+Number(d.slice(8,10))+'일'
-  const shortDay=()=>dateKo(date)+(date===customDate?' 불러온 기록':' 기록 재생')
+  const shortDay=()=>dateKo(date)+(customDates.has(date)?' 불러온 기록':' 기록 재생')
   const ratio=(a:number,b:number)=>b?(a/b*100).toFixed(1)+'%':'산출 불가'
   const nameOf=(r:Receipt)=>sites.find(s=>s.area===r.area)!.name
   const current=()=>points.filter(p=>p.date===date)
@@ -134,27 +135,85 @@ namespace Farol {
       <div class="basis"><span>${signal(state())}${p&&!p.error?area.area+' '+level(p):marks[state()]}</span><span>${source}</span></div>
     </section>`
   }
-  type Live={'요청장소':string,'혼잡도':string,'상권단계':string,'결제건수':string,'인구기준시각':string}
-  let live:Live[]=[]
-  const seoulHour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date()))
+  const liveMessages={
+    loading:'불러오고 있어요.',
+    empty:'아직 실시간 정보가 없어요. 아래에서 저녁 기록을 살펴보세요.',
+    error:'실시간 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',
+    timeout:'실시간 응답이 늦어요. 잠시 후 다시 시도해 주세요.',
+    denied:'실시간 정보를 볼 수 없어요. 아래에서 저녁 기록을 살펴보세요.',
+    file:'파일에서는 저장된 기록만 볼 수 있어요.'
+  }
+  const cityAreas=['사당역','DDP(동대문디자인플라자)']
+  const seoulTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'})
+  type LiveState=keyof typeof liveMessages | string[]
+  let live:LiveState=location.protocol==='file:'?'file':'loading'
+
+  function cityRows(rows:Record<string,string>[]){
+    const at=(value:string)=>{
+      const t=typeof value==='string' && value.match(/ ([01]\d|2[0-3]):?([0-5]\d)$/)
+      return t?` <small>${t[1]}:${t[2]} 기준</small>`:''
+    }
+    return cityAreas.map(area=>{
+      const row=rows.find(r=>r?.요청장소===area && !r.오류 && (!r.응답장소 || r.응답장소===area)) || {}
+      const crowd=['여유','보통','약간 붐빔','붐빔'].includes(row.혼잡도)?row.혼잡도:''
+      const shop=levels.find(s=>s===row.상권단계) || (row.상권단계==='한산'?'한산한':'')
+      const count=typeof row.결제건수==='string' && /^\d{1,8}$/.test(row.결제건수)?row.결제건수:''
+      if(!crowd && !shop && !count)return ''
+      const trade=[shop && (shop==='보통'?'상권 보통':shop+' 상권'),count && '결제 '+count+'건'].filter(Boolean).join(', ')
+      return `<span>${crowd?'혼잡도 '+crowd+at(row.인구기준시각):'혼잡도 집계 없음'}</span>
+        <span>${trade?trade+at(row.상권기준시각):'상권 집계 없음'}</span>`
+    })
+  }
+  function liveContent(){
+    const retry=btn('retry-live',icon('replay',18)+'다시 시도','bare')
+    if(live==='file')return `<p>${liveMessages.file}</p>`
+    const heading=`<div class="city-head"><b>실시간 상권</b><small>${live==='loading'?liveMessages.loading:'서울 열린데이터광장'}</small></div>`
+    if(typeof live==='string' && live!=='loading'){
+      return heading+`<div class="city-message"><p>${liveMessages[live]}</p>${live==='denied'?'':retry}</div>`
+    }
+    const rows=cityAreas.map((area,i)=>{
+      const info=live==='loading'?'<span></span><span></span>':live[i]||`<span class="absent">집계 없음 ${retry}</span>`
+      return `<li><b>${area.split('(')[0]}</b>${info}</li>`
+    })
+    return heading+`<ul>${rows.join('')}</ul>`
+  }
   function liveStrip(){
-    const day=seoulHour<17
-    const rows=live.map(r=>`<li><b>${r['요청장소'].replace(/\(.*\)/,'')}</b> 혼잡도 ${r['혼잡도']}, 상권 ${r['상권단계']||'집계 없음'}${r['결제건수']?', 결제 '+r['결제건수']+'건':''} <small>${r['인구기준시각'].slice(-5)} 기준</small></li>`).join('')
-    const note=day?'지금은 낮이라 판정은 12월 3일 저녁 기록을 재생해 보여 줘요. 환급 판정은 오후 5시부터예요.':'아래 판정은 12월 3일 저녁 기록 재생이에요.'
-    return `<section class="live" aria-label="실시간 도시데이터"><p>${live.length?'<b>지금 실시간</b>':'<b>기록 재생</b>'} ${note}</p>${rows?'<ul>'+rows+'</ul>':''}<p class="src">출처: 서울 열린데이터광장 실시간 도시데이터(OA-21285). 재생 기록은 2026년 11월 26일부터 12월 3일까지 수집했어요.</p></section>`
+    const day=Number(seoulTime.format(new Date()))<17
+    return `<section class="live" aria-label="실시간 도시데이터">
+      <div id="city" role="status" aria-atomic="true" tabindex="-1">${liveContent()}</div>
+      <p class="replay-note"><b>${icon('time',18)}${shortDay()}</b>
+        ${day?'환급 판정은 오후 5시부터예요.':'아래는 선택한 골목의 환급 예시예요.'}</p>
+    </section>`
+  }
+  function updateLive(next:LiveState){
+    live=next
+    const box=main.querySelector<HTMLElement>('#city')
+    if(!box)return
+    const focused=box.contains(document.activeElement)
+    box.innerHTML=liveContent()
+    if(focused)(box.querySelector('button')||box).focus({preventScroll:true})
   }
   async function loadLive(){
+    if(live!=='loading')updateLive('loading')
+    const controller=new AbortController()
+    const timer=window.setTimeout(()=>controller.abort(),10000)
     try{
-      const r=await fetch('/api/city',{credentials:'omit'})
-      if(r.status!==200)return
-      const j=await r.json() as {rows:Live[]}
-      live=j.rows.filter(x=>x['혼잡도'])
-      if(live.length&&role==='street'&&!dialog.open)render()
-    }catch{}
+      const r=await fetch('/api/city',{credentials:'omit',signal:controller.signal})
+      if(r.status===204)return updateLive('empty')
+      if(r.status===401||r.status===403)return updateLive('denied')
+      if(r.status!==200)return updateLive('error')
+      const body=await r.json()
+      if(!Array.isArray(body?.rows))return updateLive('error')
+      const rows=cityRows(body.rows)
+      updateLive(rows.some(Boolean)?rows:'empty')
+    }catch{
+      updateLive(controller.signal.aborted?'timeout':'error')
+    }finally{window.clearTimeout(timer)}
   }
   function street(){
     const k=state()
-    return liveStrip()+hero()+scrubber()+`<section class="below">
+    return liveStrip()+hero()+scrubber()+`<p class="record-source">${customDates.has(date)?'직접 불러온 상권 기록이에요.':'서울 열린데이터광장 실시간 도시데이터를 2026년 11월 26일부터 12월 3일까지 수집했어요.'}</p>
+    <section class="below">
       <h2>${eligible(k)?'어느 길로 가면 될까요?':'환급과 관계없이 골목을 둘러보세요'}</h2>
       <div class="walkline">${icon('route',28)}<div><h3>${area.route}</h3><p>${area.way} 가게에서 달빛상품권 가맹 표시를 확인하세요.</p></div>
       ${btn('walk','결제 예시 보기'+icon('right',18),'bare')}</div>
@@ -186,7 +245,7 @@ namespace Farol {
   function dates(){
     const days=[...new Set(points.map(p=>p.date))].reverse()
     return panelHead('저녁 기록 고르기')+`<p>2026년 12월 3일부터 사당과 신사, 창동이 추가됐어요. 그 전 기록은 건대에서 볼 수 있어요.</p>
-    <div class="list">${days.map(d=>btn('date-'+d,`<span>${d.slice(0,4)}년 ${dateKo(d)}<small>${d===customDate?'이 기기에서 불러온 파일':d==='2026-12-03'?'네 골목':'건대맛의거리'}</small></span>${date===d?icon('tick'):icon('right',18)}`,'listrow')).join('')}</div>`
+    <div class="list">${days.map(d=>btn('date-'+d,`<span>${d.slice(0,4)}년 ${dateKo(d)}<small>${customDates.has(d)?'이 기기에서 불러온 파일':d==='2026-12-03'?'네 골목':'건대맛의거리'}</small></span>${date===d?icon('tick'):icon('right',18)}`,'listrow')).join('')}</div>`
   }
   function why(){
     const d=get(), p=d.point, earlier=get(area,slot-10).point
@@ -463,7 +522,7 @@ namespace Farol {
       const saved=newDay(await file.text(),sites.map(s=>s.area),[...new Set(points.map(r=>r.date))])
       if(!status.isConnected)return
       points=[...points,...saved.points]
-      customDate=saved.date
+      customDates.add(saved.date)
       setArea(sites.find(s=>s.area===saved.start.area)!)
       slot=saved.start.slot
       flash=dateKo(saved.date)+' 자료를 불러왔어요. 원래 기록은 그대로예요.'
@@ -539,7 +598,8 @@ namespace Farol {
     if(!el||el.disabled)return
     const id=el.dataset.act!, code=id.split('-')[1]
     if(id==='play'){if(player!==undefined){stop();render('play')}else play();return}
-    if(player!==undefined){stop();render()}
+    if(player!==undefined){stop();render(id==='retry-live'?id:'')}
+    if(id==='retry-live')return void loadLive()
     if(id==='close'){hide();return}
     if(id==='home'){date='2026-12-03';setArea(sites[0]);slot=1110;amount=example;minutes=0;member=true;switchRole('street');return}
     if(id==='ops'||id==='street'||id==='lab'){switchRole(id);return}
@@ -612,5 +672,5 @@ namespace Farol {
   }
   window.addEventListener('hashchange',()=>{if(location.hash!=='#main')openCase()})
   openCase()
-  void loadLive()
+  if(live==='loading')void loadLive()
 }
