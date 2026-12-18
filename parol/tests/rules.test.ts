@@ -20,6 +20,21 @@ test('두 개의 연속 구간에서 시작',()=>get(1100).kind,'open')
 test('첫 분주 구간에서 경고',()=>get(1120).kind,'warn')
 test('두 번째 분주 구간에서 중단',()=>get(1130).kind,'closed')
 test('사당의 42건은 바쁜 단계',()=>[get(1350,sa).kind,get(1350,sa).point?.count],['closed',42])
+const ddp='DDP(동대문디자인플라자)'
+test('사당 두 표본의 기준 시각과 단계',()=>[1260,1350].map(t=>{
+  const {point,kind}=get(t,sa)
+  return [point?.at,point?.count,kind]
+}),[[1240,107,'closed'],[1330,42,'closed']])
+test('같은 시각 DDP와 사당역의 판정',()=>[ddp,sa].map(area=>{
+  const {point,kind}=get(1170,area)
+  return [point?.count,kind]
+}),[[6,'open'],[116,'closed']])
+test('DDP의 연속 두 집계와 중복, 누락, 지연',()=>[1160,1170,1180,1210,1220].map(t=>get(t,ddp).kind),
+  ['hold','open','repeat','missing','stale'])
+test('DDP 12월 3일의 유일한 환급 구간',()=>{
+  const all=rows()
+  return all.filter(p=>p.date===day && p.area===ddp && F().eligible(F().judge(all,day,ddp,p.slot).kind)).map(p=>p.slot)
+},[1170])
 test('실제 오류는 가상의 빈자리로 바꾸지 않음',()=>get(1110,si).kind,'missing')
 test('없는 날짜는 조회 중단',()=>F().judge(rows(),'2026-11-30',sa,1110).kind,'empty')
 test('사용 시간 밖',()=>get(1440).kind,'outside')
@@ -84,6 +99,15 @@ test('정상 수치가 남은 오류 행도 누락',()=>decisionAt(parsed(line('
 const basket = {area:ku,date:day,slot:1110,minutes:0,amount:18000,rate:5,member:true,budget:3000}
 const quote = (edit:Partial<Farol.Basket>={},ledger:Farol.Receipt[]=[]) => F().quote(rows(),{...basket,...edit},ledger)
 const paid = ()=>F().issue(rows(),basket,[])
+const firstVisit={...basket,area:ddp,slot:1170}
+test('DDP에서 바로 결제하거나 10분 뒤 결제',()=>[0,10].map(minutes=>{
+  const q=quote({...firstVisit,minutes})
+  return [q.reason,q.value]
+}),[['ok',900],['repeat',0]])
+test('첫 영수증을 다시 눌러도 한 번만 차감',()=>{
+  const bills=F().issue(rows(),firstVisit,F().issue(rows(),firstVisit,[]))
+  return [F().merchant(bills,day,ddp),F().merchant(bills,day,sa).count,F().balance(bills,day,3000)]
+},[{gross:18000,refund:900,count:1},0,2100])
 test('5퍼센트 모의 환급',()=>quote().value,900)
 test('1원 미만 버림',()=>quote({amount:19999}).value,999)
 test('영수증 발행 후 공통 잔액',()=>F().balance(paid(),day,3000),2100)

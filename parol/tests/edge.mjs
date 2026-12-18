@@ -4,7 +4,7 @@ import {liveStates} from './live.mjs'
 export async function edge(page,url,csv){
   const results=[]
   const act=key=>page.locator('[data-act="'+key+'"]:visible').first().click({timeout:2000})
-  const go=async()=>{await page.goto(url,{waitUntil:'load'})}
+  const go=async()=>{await page.goto(url+'#konkuk',{waitUntil:'load'});await page.reload()}
   const check=async(selector,text,note)=>{
     const s=await page.locator(selector).first().innerText({timeout:1200})
     if(!s.includes(text))throw Error(note+'의 '+text+' 누락. '+s.slice(0,90))
@@ -12,7 +12,7 @@ export async function edge(page,url,csv){
   }
   await go()
   await act('walk')
-  await check('#estimate','기존 구매 할인','기존 조건')
+  await check('#estimate','일괄 할인 10% 가정','비교 조건')
   await check('#estimate','1,800원','기본 혜택 상한')
   await act('wait-20')
   await check('#estimate','900원 적어요','20분 뒤 손실액')
@@ -33,6 +33,7 @@ export async function edge(page,url,csv){
   await check('#estimate','계산 보류','데이터 누락은 지급액을 확정하지 않음')
   await go()
   await act('ops')
+  await act('board-settings')
   await act('cap-900')
   await act('street')
   await act('walk')
@@ -50,6 +51,7 @@ export async function edge(page,url,csv){
   await act('close')
   await go()
   await act('ops')
+  await act('board-settings')
   const input=page.locator('#file')
   const put=async text=>{
     await input.setInputFiles({name:'local-test.csv',mimeType:'text/csv',buffer:Buffer.from(text)})
@@ -71,7 +73,7 @@ export async function edge(page,url,csv){
   await go()
   await act('dates')
   await act('date-2026-11-30')
-  await check('.timebox','11월 30일','기존 저장 날짜 선택')
+  await check('.dates','11월 30일','기존 저장 날짜 선택')
   await act('places')
   await act('choose-ch')
   await check('.hero','기록이 없어요','창동 관측 전')
@@ -86,15 +88,18 @@ export async function edge(page,url,csv){
 
   await go()
   await act('ops')
+  await act('board-pilot')
   await check('#paired','24개','일치한 구간')
   await check('#paired','717건','건대 실제 집계')
   await check('#paired','419건','사당 실제 집계')
   await act('pair-si')
   await check('#paired','23개','비교 골목 바꾸기')
+  await act('board-settings')
   await act('strict')
   await act('visit-ch')
   await act('ops')
   await check('#applied','창동역상점가','기준을 바꾸는 대상')
+  await act('board-settings')
   if(await page.locator('[data-act=standard]').getAttribute('aria-pressed')!=='true')throw Error('골목별 설정 혼합')
   results.push('골목별 기준 독립')
   await act('street')
@@ -103,6 +108,7 @@ export async function edge(page,url,csv){
   await check('h1','사당1동','지도 직접 선택')
   await go()
   await act('ops')
+  await act('board-settings')
   await page.locator('#grid-ku').focus()
   await page.keyboard.press('ArrowRight')
   await check('#currentSlot','18:40','상권 시간표 키보드 조작')
@@ -113,6 +119,7 @@ export async function edge(page,url,csv){
   await check('.verdict','환급이 쉬고 있어요','변화 재생으로 정확히 두 기록 전진')
   await act('ops')
   await act('apply-sa')
+  await act('board-settings')
   await act('strict')
   await act('apply-ku')
   await act('street')
@@ -155,6 +162,7 @@ export async function edge(page,url,csv){
   await check('dialog','125건','실제 상권 건수')
   await act('close')
   await act('ops')
+  await act('board-settings')
   await act('steps-3')
   await act('street')
   await act('earlier')
