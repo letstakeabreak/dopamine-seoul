@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#101B31">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>파롤 | 서울의 밤, 골목마다 달라지는 달빛상품권 환급을 서울시 상권 기록으로 직접 체험하세요</title>
 <meta name="description" content="서울에서 수집한 상권 기록으로 달빛상품권 환급 제안을 체험하세요. 건대와 사당, 신사와 창동의 환급 조건을 비교하고 걸어서 도착했을 때 받을 수 있는 예시 금액을 계산해 보세요. 가상의 영수증이 정책 담당자의 일일 예산에 반영되는 과정까지 살펴볼 수 있습니다.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiPjxwYXRoIGZpbGw9IiMxMjFFMzUiIGQ9Ik0wIDBoMTAyNHYxMDI0SDB6Ii8+CiAgPGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJsaWdodCI+PHN0b3Agc3RvcC1jb2xvcj0iI0YyQTU0MSIgc3RvcC1vcGFjaXR5PSIwLjM4Ii8+PHN0b3Agb2Zmc2V0PSIwLjUiIHN0b3AtY29sb3I9IiNGMkE1NDEiIHN0b3Atb3BhY2l0eT0iMC4xOSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0YyQTU0MSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+CiAgPGVsbGlwc2UgY3g9IjYyNiIgY3k9IjQ5MiIgcng9IjE4MSIgcnk9IjE1MiIgZmlsbD0idXJsKCNsaWdodCkiLz4KCiAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRENFNkYxIiBzdHJva2Utd2lkdGg9IjcyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGQ9Ik0zMjMgNzY5VjQzM2MwLTEwMyA3MC0xNjQgMTUzLTE2NCA0OSAwIDg5IDE4IDEyNiA2M2wyMyAyNyIvPgogIDxwYXRoIGZpbGw9IiNEQ0U2RjEiIGQ9Ik01OTYgMzMzaDU5bDgxIDgyYzEzIDEzIDQgMzItMTQgMzJINTMxYy0xOCAwLTI3LTE5LTE0LTMybDc5LTgyWiIvPgogIDxwYXRoIGZpbGw9IiNDNEQyRTIiIGQ9Ik0yOTAgNzA5aDY2bDIwIDY0YzUgMTUtNiAzMS0yMiAzMWgtNjJjLTE2IDAtMjctMTYtMjItMzFsMjAtNjRaIi8+CgogIDxwYXRoIGZpbGw9IiNGMkE1NDEiIGQ9Ik01NTMgNDQ3aDE0NnY1MWwtMjggNDloLTkwbC0yOC00OXYtNTFaIi8+Cjwvc3ZnPg==">
@@ -358,6 +358,8 @@ input[aria-invalid=true]{color:#ffab8e}
   .lab-actions button{flex:1}.lab-left .hint{font-size:14px}
 }
 @media(max-width:359px){nav{gap:8px}.brand{gap:0}.brand svg{width:20px}.field>.splithead>span{display:block;width:100%}}
+
+.live{margin:16px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:15px;color:var(--sub)}.live p{margin:0}.live b{color:var(--gold)}.live ul{margin:8px 0 0;padding:0;list-style:none}.live li b{color:var(--ink)}.live small,.live .src{font-size:13px;color:var(--dim)}.live .src{margin-top:8px}
 </style>
 </head>
 <body>
@@ -895,9 +897,29 @@ var Farol;
       <div class="basis"><span>${signal(state())}${p && !p.error ? area.area + ' ' + level(p) : marks[state()]}</span><span>${source}</span></div>
     </section>`;
     }
+    let live = [];
+    const seoulHour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+    function liveStrip() {
+        const day = seoulHour < 17;
+        const rows = live.map(r => `<li><b>${r['요청장소'].replace(/\(.*\)/, '')}</b> 혼잡도 ${r['혼잡도']}, 상권 ${r['상권단계'] || '집계 없음'}${r['결제건수'] ? ', 결제 ' + r['결제건수'] + '건' : ''} <small>${r['인구기준시각'].slice(-5)} 기준</small></li>`).join('');
+        const note = day ? '지금은 낮이라 판정은 12월 3일 저녁 기록을 재생해 보여 줘요. 환급 판정은 오후 5시부터예요.' : '아래 판정은 12월 3일 저녁 기록 재생이에요.';
+        return `<section class="live" aria-label="실시간 도시데이터"><p>${live.length ? '<b>지금 실시간</b>' : '<b>기록 재생</b>'} ${note}</p>${rows ? '<ul>' + rows + '</ul>' : ''}<p class="src">출처: 서울 열린데이터광장 실시간 도시데이터(OA-21285). 재생 기록은 2026년 11월 26일부터 12월 3일까지 수집했어요.</p></section>`;
+    }
+    async function loadLive() {
+        try {
+            const r = await fetch('/api/city', { credentials: 'omit' });
+            if (r.status !== 200)
+                return;
+            const j = await r.json();
+            live = j.rows.filter(x => x['혼잡도']);
+            if (live.length && role === 'street' && !dialog.open)
+                render();
+        }
+        catch { }
+    }
     function street() {
         const k = state();
-        return hero() + scrubber() + `<section class="below">
+        return liveStrip() + hero() + scrubber() + `<section class="below">
       <h2>${Farol.eligible(k) ? '어느 길로 가면 될까요?' : '환급과 관계없이 골목을 둘러보세요'}</h2>
       <div class="walkline">${icon('route', 28)}<div><h3>${area.route}</h3><p>${area.way} 가게에서 달빛상품권 가맹 표시를 확인하세요.</p></div>
       ${btn('walk', '결제 예시 보기' + icon('right', 18), 'bare')}</div>
@@ -1503,6 +1525,7 @@ var Farol;
     window.addEventListener('hashchange', () => { if (location.hash !== '#main')
         openCase(); });
     openCase();
+    void loadLive();
 })(Farol || (Farol = {}));
 </script>
 </body>
