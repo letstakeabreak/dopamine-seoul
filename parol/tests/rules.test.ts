@@ -36,6 +36,51 @@ test('같은 집계를 두 번 읽으면 보류',()=>tweak({at:1070}),'repeat')
 test('오류 이후 한 번만 보통이면 대기',()=>get(1340).kind,'hold')
 test('전날 기록을 오늘로 넘기지 않음',()=>get(1080,si).kind,'hold')
 
+// CSV는 10분 단위만 받으므로 분 단위 경계는 judge에 직접 넣습니다.
+const samplePoint=(slot:number,change:Partial<Farol.Point>={}):Farol.Point=>({
+  date:day,area:sa,slot,at:slot,count:1,level:'보통',error:false,people:'보통',peopleAt:slot,...change
+})
+const decisionAt=(points:Farol.Point[],slot:number)=>{
+  const {kind,streak}=F().judge(points,day,sa,slot)
+  return [kind,streak]
+}
+const start=17*60
+const evening=[samplePoint(start-10),samplePoint(start),samplePoint(start+10,{level:'한산한'}),
+  samplePoint(start+20,{level:'바쁜'}),samplePoint(start+30,{level:'분주한'})]
+test('16시 59분은 판정 시간 밖',()=>decisionAt(evening,start-1),['outside',0])
+test('17시에는 직전 낮 기록을 이어 세지 않음',()=>decisionAt(evening,start),['hold',1])
+test('17시 1분에 다음 기록을 앞당겨 쓰지 않음',()=>decisionAt(evening,start+1),['empty',0])
+test('보통에 이어 한산하면 두 번째에 시작',()=>decisionAt(evening,start+10),['open',2])
+test('시작 뒤 첫 바쁜 구간은 경고',()=>decisionAt(evening,start+20),['warn',1])
+test('바쁜 뒤 분주하면 두 번째에 종료',()=>decisionAt(evening,start+30),['closed',2])
+
+const delayed=(minutes:number)=>decisionAt([samplePoint(1110,{at:1110-minutes})],1110)
+test('29분 늦은 집계는 인정',()=>delayed(29),['hold',1])
+test('30분 늦은 집계까지 인정',()=>delayed(30),['hold',1])
+test('31분 늦은 집계는 보류',()=>delayed(31),['stale',0])
+test('기준 시각이 1분이라도 미래면 보류',()=>delayed(-1),['stale',0])
+const first=samplePoint(1100,{at:1070})
+test('두 집계가 모두 30분 늦어도 두 시각의 간격이 각각 10분이면 시작',
+  ()=>decisionAt([first,samplePoint(1110,{at:1080})],1110),['open',2])
+test('수집만 10분 간격이고 기준 시각은 20분 차이면 다시 대기',
+  ()=>decisionAt([first,samplePoint(1110,{at:1090})],1110),['hold',1])
+test('기준 시각만 10분 간격이고 수집이 한 번 빠지면 다시 대기',
+  ()=>decisionAt([samplePoint(1100),samplePoint(1120,{at:1110})],1120),['hold',1])
+
+const interrupted=[samplePoint(1100),samplePoint(1110),samplePoint(1120,{error:true}),
+  samplePoint(1130),samplePoint(1140)]
+test('오류가 있으면 지연보다 누락으로 먼저 판정',
+  ()=>decisionAt([samplePoint(1120,{error:true,at:-1})],1120),['missing',0])
+test('오류 전의 활성 상태와 횟수를 넘기지 않음',()=>decisionAt(interrupted,1130),['hold',1])
+test('오류 뒤 새 기록 두 구간이 모이면 재개',()=>decisionAt(interrupted,1140),['open',2])
+
+const line=(at:string,error='')=>[day+' 18:30',sa,sa,day+' 18:30','보통','','','보통','1',at,error].join(',')
+const parsed=(row:string)=>F().readLogs([raw[4].split('\n')[0]+'\n'+row])
+test('같은 날짜의 정상 집계는 첫 구간으로 인정',()=>decisionAt(parsed(line('20261203 1820')),1110),['hold',1])
+test('상권 기준일이 수집일과 다르면 누락',()=>decisionAt(parsed(line('20261202 1820')),1110),['missing',0])
+test('상권 기준 시각이 집계 단위와 다르면 누락',()=>decisionAt(parsed(line('20261203 1821')),1110),['missing',0])
+test('정상 수치가 남은 오류 행도 누락',()=>decisionAt(parsed(line('20261203 1820','NoCityData')),1110),['missing',0])
+
 const basket = {area:ku,date:day,slot:1110,minutes:0,amount:18000,rate:5,member:true,budget:3000}
 const quote = (edit:Partial<Farol.Basket>={},ledger:Farol.Receipt[]=[]) => F().quote(rows(),{...basket,...edit},ledger)
 const paid = ()=>F().issue(rows(),basket,[])
