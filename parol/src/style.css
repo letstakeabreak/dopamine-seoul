@@ -347,3 +347,5 @@ input[aria-invalid=true]{color:#ffab8e}
   .lab-actions button{flex:1}.lab-left .hint{font-size:14px}
 }
 @media(max-width:359px){nav{gap:8px}.brand{gap:0}.brand svg{width:20px}.field>.splithead>span{display:block;width:100%}}
+
+.live{margin:16px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:15px;color:var(--sub)}.live p{margin:0}.live b{color:var(--gold)}.live ul{margin:8px 0 0;padding:0;list-style:none}.live li b{color:var(--ink)}.live small,.live .src{font-size:13px;color:var(--dim)}.live .src{margin-top:8px}
