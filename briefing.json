@@ -1,0 +1,1238 @@
+{
+ "generatedAt": "2026-12-19T05:36:36.658Z",
+ "kst": "14:36",
+ "phase": "동결",
+ "head": "e69b4c6",
+ "minutesSinceLastCommit": 306,
+ "open": [
+  {
+   "n": 5,
+   "title": "기기 인수인계",
+   "labels": [
+    "handoff"
+   ],
+   "assignees": [],
+   "updated": "2026-12-18T08:26:11Z"
+  }
+ ],
+ "claimed": [],
+ "blocked": [],
+ "probeFailures": [],
+ "lanes": {
+  "BRIEFING.md": 9,
+  "briefing.json": 1238,
+  "index.html": 2011,
+  "server.mjs": 122,
+  "README.md": 56,
+  "parol": 4471,
+  ".nojekyll": 0,
+  "HANDOFF.md": 26,
+  "RETRO-2026-12-19.md": 36,
+  "docs": 362,
+  "tools": 72,
+  "api": 126,
+  ".gitignore": 5,
+  "package.json": 2,
+  "scripts": 381,
+  "vercel.json": 32,
+  "dashboard": 318,
+  ".github": 132
+ },
+ "commits": [
+  {
+   "hash": "e69b4c6",
+   "date": "2026-12-19T00:30:10Z",
+   "author": "briefing-bot",
+   "agent": "unknown",
+   "subject": "briefing 00:30",
+   "files": [
+    {
+     "f": "BRIEFING.md",
+     "a": 9,
+     "d": 0
+    },
+    {
+     "f": "briefing.json",
+     "a": 1238,
+     "d": 0
+    },
+    {
+     "f": "index.html",
+     "a": 196,
+     "d": 0
+    },
+    {
+     "f": "server.mjs",
+     "a": 122,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "9846e85",
+   "date": "2026-12-19T06:02:20+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] docs: README 문제 숫자를 발표와 맞추고 PoC 성공 기준을 적습니다",
+   "files": [
+    {
+     "f": "README.md",
+     "a": 4,
+     "d": 2
+    }
+   ]
+  },
+  {
+   "hash": "271c187",
+   "date": "2026-12-19T06:02:19+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] feat(parol): 첫 화면 날짜 선택에 지금 (실시간) 판정 추가 (#15)",
+   "files": [
+    {
+     "f": "parol/parol.html",
+     "a": 96,
+     "d": 12
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 66,
+     "d": 12
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 2,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "3f95c75",
+   "date": "2026-12-19T05:45:10+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] docs: 심사위원용 README로 시연 순서와 실제 및 가정 구분을 적습니다",
+   "files": [
+    {
+     "f": "README.md",
+     "a": 41,
+     "d": 7
+    }
+   ]
+  },
+  {
+   "hash": "02c1546",
+   "date": "2026-12-19T05:19:45+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] feat(parol): 기업 실증에 결제사 분담률 가정과 실시간 수신 시각을 표시합니다",
+   "files": [
+    {
+     "f": "parol/parol.html",
+     "a": 539,
+     "d": 192
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 27,
+     "d": 1
+    },
+    {
+     "f": "parol/src/lib/rules.ts",
+     "a": 10,
+     "d": 0
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 3,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/rules.test.ts",
+     "a": 6,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "61e6d97",
+   "date": "2026-12-19T03:44:22+09:00",
+   "author": "letstakeabreak",
+   "agent": "deploy",
+   "subject": "[deploy] 파롤 정적 페이지 (main cece7c8 빌드)",
+   "files": [
+    {
+     "f": ".nojekyll",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "index.html",
+     "a": 1815,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "dcd75c4",
+   "date": "2026-12-19T00:22:19+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] docs(parol): 재설계 검증 결과와 총괄의 실제 화면 확인 목록을 남깁니다",
+   "files": [
+    {
+     "f": "HANDOFF.md",
+     "a": 26,
+     "d": 0
+    },
+    {
+     "f": "RETRO-2026-12-19.md",
+     "a": 36,
+     "d": 0
+    },
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/REDESIGN.md",
+     "a": 104,
+     "d": 7
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "hash": "e418ef3",
+   "date": "2026-12-19T00:17:41+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] fix(parol): 시민이 비교한 두 구역을 운영실에서도 유지합니다",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 2,
+     "d": 0
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 23,
+     "d": 23
+    },
+    {
+     "f": "parol/src/index.html",
+     "a": 2,
+     "d": 2
+    },
+    {
+     "f": "parol/tests/flows.mjs",
+     "a": 4,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/markup.mjs",
+     "a": 10,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "91720c6",
+   "date": "2026-12-19T00:07:33+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] fix(parol): 날짜와 가정이 바뀌어도 환급 근거를 정확하게 표시합니다",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 50,
+     "d": 29
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 8,
+     "d": 6
+    },
+    {
+     "f": "parol/tests/flows.mjs",
+     "a": 9,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/markup.mjs",
+     "a": 24,
+     "d": 3
+    },
+    {
+     "f": "parol/tests/records.mjs",
+     "a": 52,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/static.mjs",
+     "a": 85,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "e46936d",
+   "date": "2026-12-18T23:57:40+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] feat(parol): 점주 결제액과 날짜별 환급 예산으로 기업 실증을 비교합니다",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/REDESIGN.md",
+     "a": 3,
+     "d": 0
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 112,
+     "d": 45
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 32,
+     "d": 6
+    },
+    {
+     "f": "parol/tests/edge.mjs",
+     "a": 8,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/flows.mjs",
+     "a": 7,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/markup.mjs",
+     "a": 33,
+     "d": 2
+    }
+   ]
+  },
+  {
+   "hash": "6c97645",
+   "date": "2026-12-18T23:52:24+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] feat(parol): 같은 저녁에 두 구역을 비교하고 영수증을 바로 만듭니다",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 86,
+     "d": 42
+    },
+    {
+     "f": "parol/src/index.html",
+     "a": 2,
+     "d": 3
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 46,
+     "d": 36
+    },
+    {
+     "f": "parol/tests/edge.mjs",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/flows.mjs",
+     "a": 9,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/markup.mjs",
+     "a": 35,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "0bdebfe",
+   "date": "2026-12-18T23:47:40+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] feat(parol): DDP의 연속 집계와 실제 시각으로 모의 환급을 시작합니다",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/REDESIGN.md",
+     "a": 4,
+     "d": 0
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 24,
+     "d": 21
+    },
+    {
+     "f": "parol/src/index.html",
+     "a": 2,
+     "d": 2
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 6,
+     "d": 2
+    },
+    {
+     "f": "parol/tests/edge.mjs",
+     "a": 2,
+     "d": 2
+    },
+    {
+     "f": "parol/tests/flows.mjs",
+     "a": 13,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/live.mjs",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/markup.mjs",
+     "a": 80,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/rules.test.ts",
+     "a": 24,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "38b3515",
+   "date": "2026-12-18T23:43:58+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] docs(parol): 두 구역의 판정과 환급 시연을 심사 기준에 연결합니다",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 3,
+     "d": 0
+    },
+    {
+     "f": "docs/REDESIGN.md",
+     "a": 81,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "135422e",
+   "date": "2026-12-18T18:04:29+09:00",
+   "author": "Miro",
+   "agent": "codex",
+   "subject": "[codex] feat(parol): 실시간 상권의 빈 응답과 지연 및 오류 안내 (#3) (#9)",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "docs/qa/issue-3/1440-day.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/1440-error.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/1440-loading.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/1440-success.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/390-day.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/390-error.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/390-loading.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/390-success.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 80,
+     "d": 20
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 23,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/edge.mjs",
+     "a": 11,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/live.mjs",
+     "a": 74,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "ace6fb4",
+   "date": "2026-12-18T18:03:08+09:00",
+   "author": "Miro",
+   "agent": "codex",
+   "subject": "[codex] test(parol): 판정 시각 경계와 연속 기록 및 화면 흐름 검증 (#4) (#8)",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/flows.mjs",
+     "a": 4,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/rules.test.ts",
+     "a": 45,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/verify.mjs",
+     "a": 6,
+     "d": 1
+    },
+    {
+     "f": "tools/city.test.mjs",
+     "a": 13,
+     "d": 3
+    }
+   ]
+  },
+  {
+   "hash": "57c743a",
+   "date": "2026-12-18T17:20:30+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] feat(parol): 실시간 상권의 빈 응답과 지연 및 오류 안내 (#3)",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "docs/qa/issue-3/1440-day.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/1440-error.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/1440-loading.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/1440-success.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/390-day.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/390-error.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/390-loading.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "docs/qa/issue-3/390-success.png",
+     "a": 0,
+     "d": 0
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 80,
+     "d": 20
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 23,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/edge.mjs",
+     "a": 11,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/live.mjs",
+     "a": 74,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "044a3f0",
+   "date": "2026-12-18T16:55:43+09:00",
+   "author": "letstakeabreak",
+   "agent": "codex",
+   "subject": "[codex] test(parol): 판정 시각 경계와 연속 기록 및 화면 흐름 검증 (#4)",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/flows.mjs",
+     "a": 4,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/rules.test.ts",
+     "a": 45,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/verify.mjs",
+     "a": 6,
+     "d": 1
+    },
+    {
+     "f": "tools/city.test.mjs",
+     "a": 13,
+     "d": 3
+    }
+   ]
+  },
+  {
+   "hash": "cb3d6c1",
+   "date": "2026-12-18T16:25:18+09:00",
+   "author": "Miro",
+   "agent": "user",
+   "subject": "[user] chore(wip): Miros-MacBook-Pro 에서 이동 전 저장",
+   "files": [
+    {
+     "f": "parol/parol.html",
+     "a": 25,
+     "d": 2
+    }
+   ]
+  },
+  {
+   "hash": "bcf0297",
+   "date": "2026-12-18T16:25:01+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] feat(api): 사당역과 DDP 실시간 도시데이터 연결 (#1) (#7)",
+   "files": [
+    {
+     "f": "api/_city.mjs",
+     "a": 55,
+     "d": 0
+    },
+    {
+     "f": "api/city.mjs",
+     "a": 8,
+     "d": 0
+    },
+    {
+     "f": "docs/LOG.md",
+     "a": 3,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 20,
+     "d": 1
+    },
+    {
+     "f": "parol/src/index.html",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 2,
+     "d": 0
+    },
+    {
+     "f": "tools/city.test.mjs",
+     "a": 20,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "9c63153",
+   "date": "2026-12-18T16:23:13+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] feat(deploy): 로그인 없는 시연 URL 배포 설정 (#2) (#6)",
+   "files": [
+    {
+     "f": ".gitignore",
+     "a": 2,
+     "d": 0
+    },
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "package.json",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "scripts/site.mjs",
+     "a": 11,
+     "d": 0
+    },
+    {
+     "f": "vercel.json",
+     "a": 16,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "e916aa3",
+   "date": "2026-12-18T16:22:00+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] docs(docs): T1 실키 확인과 배포 횟수 기록 (#1)",
+   "files": [
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "53f17cf",
+   "date": "2026-12-18T16:21:26+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] feat(api): 사당역과 DDP 실시간 도시데이터 연결 (#1)",
+   "files": [
+    {
+     "f": "api/_city.mjs",
+     "a": 55,
+     "d": 0
+    },
+    {
+     "f": "api/city.mjs",
+     "a": 8,
+     "d": 0
+    },
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/src/app.ts",
+     "a": 20,
+     "d": 1
+    },
+    {
+     "f": "parol/src/index.html",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/src/style.css",
+     "a": 2,
+     "d": 0
+    },
+    {
+     "f": "tools/city.test.mjs",
+     "a": 20,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "8dd7d87",
+   "date": "2026-12-18T16:11:46+09:00",
+   "author": "Miro",
+   "agent": "claude",
+   "subject": "[claude] feat(deploy): 로그인 없는 시연 URL 배포 설정 (#2)",
+   "files": [
+    {
+     "f": ".gitignore",
+     "a": 2,
+     "d": 0
+    },
+    {
+     "f": "docs/LOG.md",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "package.json",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": "scripts/site.mjs",
+     "a": 11,
+     "d": 0
+    },
+    {
+     "f": "vercel.json",
+     "a": 16,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "3cbcbe8",
+   "date": "2026-12-18T15:07:38+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] docs: 임시 대시보드 실행 방법",
+   "files": [
+    {
+     "f": "README.md",
+     "a": 2,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "f3643c9",
+   "date": "2026-12-18T15:07:37+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] feat(dashboard): 임시 대시보드 화면",
+   "files": [
+    {
+     "f": "dashboard/index.html",
+     "a": 196,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "b3a6306",
+   "date": "2026-12-18T15:07:37+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] feat(dashboard): 임시 로컬 대시보드 서버",
+   "files": [
+    {
+     "f": "dashboard/server.mjs",
+     "a": 122,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "939990d",
+   "date": "2026-12-18T14:59:05+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] fix(ralph): 멈춤 표시 파일을 추적 제외",
+   "files": [
+    {
+     "f": ".gitignore",
+     "a": 1,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "b0b9841",
+   "date": "2026-12-18T14:57:41+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] fix(parol): 산출물 파일명을 ASCII로",
+   "files": [
+    {
+     "f": "parol/build.mjs",
+     "a": 1,
+     "d": 1
+    },
+    {
+     "f": "parol/tests/verify.mjs",
+     "a": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "hash": "c5a0c9c",
+   "date": "2026-12-18T14:57:32+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] docs: 에이전트 공용 규칙",
+   "files": []
+  },
+  {
+   "hash": "d85d498",
+   "date": "2026-12-18T14:57:31+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] docs: 작업표와 품질 기준",
+   "files": [
+    {
+     "f": "docs/JOIN.md",
+     "a": 6,
+     "d": 0
+    },
+    {
+     "f": "docs/LOG.md",
+     "a": 3,
+     "d": 0
+    },
+    {
+     "f": "docs/QUALITY.md",
+     "a": 26,
+     "d": 0
+    },
+    {
+     "f": "docs/TASKS.md",
+     "a": 11,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "cf4bbb0",
+   "date": "2026-12-18T14:57:31+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] docs: 제품 정의와 측정값",
+   "files": [
+    {
+     "f": "docs/MEASURE.md",
+     "a": 9,
+     "d": 0
+    },
+    {
+     "f": "docs/PRODUCT.md",
+     "a": 7,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "a011f3f",
+   "date": "2026-12-18T14:57:31+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] docs: 대회 규칙 원문과 제출 체크리스트",
+   "files": [
+    {
+     "f": "docs/RUBRIC.md",
+     "a": 49,
+     "d": 0
+    },
+    {
+     "f": "docs/SUBMISSION.md",
+     "a": 12,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "673032d",
+   "date": "2026-12-18T14:57:31+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] feat(ralph): 기기 이동 핸드오프 도구",
+   "files": [
+    {
+     "f": "scripts/handoff.sh",
+     "a": 35,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "09f7110",
+   "date": "2026-12-18T14:57:31+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] chore(ralph): 랄프 루프와 이슈 맡기",
+   "files": [
+    {
+     "f": "scripts/briefing.mjs",
+     "a": 53,
+     "d": 0
+    },
+    {
+     "f": "scripts/chat.sh",
+     "a": 19,
+     "d": 0
+    },
+    {
+     "f": "scripts/claim.sh",
+     "a": 16,
+     "d": 0
+    },
+    {
+     "f": "scripts/ralph.sh",
+     "a": 131,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "56332b9",
+   "date": "2026-12-18T14:57:31+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] chore(ralph): 커밋 훅과 규칙 검사",
+   "files": [
+    {
+     "f": "scripts/check.py",
+     "a": 95,
+     "d": 0
+    },
+    {
+     "f": "scripts/commit-msg",
+     "a": 2,
+     "d": 0
+    },
+    {
+     "f": "scripts/pre-commit",
+     "a": 3,
+     "d": 0
+    },
+    {
+     "f": "scripts/schedule.json",
+     "a": 5,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "463cbd6",
+   "date": "2026-12-18T14:57:31+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] ci: 검사 워크플로와 이슈 템플릿",
+   "files": [
+    {
+     "f": ".github/ISSUE_TEMPLATE/bug.md",
+     "a": 21,
+     "d": 0
+    },
+    {
+     "f": ".github/ISSUE_TEMPLATE/config.yml",
+     "a": 1,
+     "d": 0
+    },
+    {
+     "f": ".github/ISSUE_TEMPLATE/feature.md",
+     "a": 22,
+     "d": 0
+    },
+    {
+     "f": ".github/pull_request_template.md",
+     "a": 17,
+     "d": 0
+    },
+    {
+     "f": ".github/workflows/briefing.yml",
+     "a": 36,
+     "d": 0
+    },
+    {
+     "f": ".github/workflows/ci.yml",
+     "a": 35,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "eaad4b9",
+   "date": "2026-12-18T14:57:31+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] build(parol): 단일 HTML 빌드와 산출물",
+   "files": [
+    {
+     "f": "parol/build.mjs",
+     "a": 24,
+     "d": 0
+    },
+    {
+     "f": "parol/parol.html",
+     "a": 1509,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "8e1288a",
+   "date": "2026-12-18T14:57:30+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] test(parol): 화면 흐름과 경계 검증 스크립트",
+   "files": [
+    {
+     "f": "parol/tests/edge.mjs",
+     "a": 200,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/flows.mjs",
+     "a": 63,
+     "d": 0
+    },
+    {
+     "f": "parol/tests/verify.mjs",
+     "a": 38,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "0db0028",
+   "date": "2026-12-18T14:57:30+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] docs(parol): 디자인 지침",
+   "files": [
+    {
+     "f": "parol/DESIGN.local.md",
+     "a": 31,
+     "d": 0
+    }
+   ]
+  },
+  {
+   "hash": "f76c5f8",
+   "date": "2026-12-18T14:57:30+09:00",
+   "author": "Miro",
+   "agent": "setup",
+   "subject": "[setup] chore(parol): 파롤 로고 에셋",
+   "files": [
+    {
+     "f": "parol/assets/Farol_A.svg",
+     "a": 10,
+     "d": 0
+    }
+   ]
+  }
+ ],
+ "summary": "단계 개발, 열린 이슈 5개, 진행 중 0개, 막힘 0개.",
+ "llm": {
+  "day": "2026-12-19",
+  "calls": 0,
+  "cap": 200
+ }
+}
